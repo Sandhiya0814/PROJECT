@@ -1,0 +1,4363 @@
+```App.tsx
+import React, { useState } from 'react'
+import { MobileFrame, BottomNav } from './components/Layout'
+import {
+  SplashScreen,
+  WelcomeScreen,
+  LearnMoreScreen,
+  RoleSelectionScreen,
+  LoginScreen,
+  OTPScreen,
+  TermsScreen,
+  ForgotPasswordScreen,
+} from './screens/Onboarding'
+import {
+  DoctorHome,
+  StaffHome,
+  AlertsScreen,
+  SettingsScreen,
+  ProfileScreen,
+  GuidelinesScreen,
+  NotificationsScreen,
+  HelpScreen,
+  PendingPatientsScreen,
+  CriticalPatientsScreen,
+  StablePatientsScreen,
+} from './screens/Dashboard'
+import {
+  PatientListScreen,
+  PatientOverviewScreen,
+  PatientOxygenScreen,
+  PatientABGTrendScreen,
+} from './screens/PatientView'
+import {
+  AddPatientScreen,
+  VitalsEntryScreen,
+  ABGEntryScreen,
+  BaselineCOPDScreen,
+  GOLDStageScreen,
+  SpirometryEntryScreen,
+  BaselineGasExchangeScreen,
+  SymptomsEntryScreen,
+  ABGHistoryScreen,
+} from './screens/StaffEntry'
+import {
+  AIRiskScreen,
+  TherapyRecScreen,
+  PatientSummaryScreen,
+  AITrendAnalysisScreen,
+  HypoxemiaCauseScreen,
+  OxygenRequirementScreen,
+  ControlledOxygenLogicScreen,
+  OxygenDeviceRecommendationScreen,
+  OxygenWeaningScreen,
+  TrendDecisionSummaryScreen,
+  DoctorOverrideScreen,
+} from './screens/DoctorDecision'
+import {
+  ReassessmentTimingScreen,
+  ReassessmentDueAlertScreen,
+  ReassessmentChecklistScreen,
+  ReassessmentOutcomeScreen,
+  EscalationCriteriaScreen,
+  NIVEligibilityScreen,
+  NIVRecommendationScreen,
+  ICUReviewTriggerScreen,
+  EscalationSummaryScreen,
+} from './screens/Reassessment'
+import { ScreenName, UserRole, Patient } from './types'
+export function App() {
+  const [currentScreen, setCurrentScreen] = useState<ScreenName>('splash')
+  const [userRole, setUserRole] = useState<UserRole>(null)
+  const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null)
+  const [activeTab, setActiveTab] = useState<
+    'home' | 'patients' | 'alerts' | 'settings'
+  >('home')
+  // Navigation handler
+  const navigate = (screen: ScreenName) => {
+    setCurrentScreen(screen)
+    // Sync tab state if navigating to main tabs
+    if (screen.includes('home')) setActiveTab('home')
+    if (
+      screen === 'patient_list' ||
+      screen === 'pending_patients' ||
+      screen === 'critical_patients' ||
+      screen === 'stable_patients'
+    )
+      setActiveTab('patients')
+    if (screen.includes('alerts')) setActiveTab('alerts')
+    if (screen.includes('settings')) setActiveTab('settings')
+  }
+  // Tab handler
+  const handleTabChange = (
+    tab: 'home' | 'patients' | 'alerts' | 'settings',
+  ) => {
+    setActiveTab(tab)
+    if (tab === 'home')
+      navigate(userRole === 'doctor' ? 'doctor_home' : 'staff_home')
+    if (tab === 'patients') navigate('patient_list')
+    if (tab === 'alerts') navigate('alerts_center')
+    if (tab === 'settings')
+      navigate(userRole === 'doctor' ? 'doctor_settings' : 'staff_settings')
+  }
+  // Determine if bottom nav should be visible
+  const showBottomNav = [
+    'doctor_home',
+    'staff_home',
+    'patient_list',
+    'pending_patients',
+    'critical_patients',
+    'stable_patients',
+    'patient_overview',
+    'patient_oxygen',
+    'patient_abg',
+    'alerts_center',
+    'doctor_settings',
+    'staff_settings',
+    'profile',
+    'help',
+    'guidelines',
+    'notifications',
+    'patient_summary',
+    'ai_risk',
+    'ai_trend',
+    'therapy_rec',
+  ].includes(currentScreen)
+  // Render content based on screen
+  const renderScreen = () => {
+    switch (currentScreen) {
+      // Phase 1
+      case 'splash':
+        return <SplashScreen onComplete={() => navigate('welcome')} />
+      case 'welcome':
+        return <WelcomeScreen onNavigate={navigate} onSetRole={setUserRole} />
+      case 'learn_more':
+        return <LearnMoreScreen onNavigate={navigate} onSetRole={setUserRole} />
+      case 'role_selection':
+        return (
+          <RoleSelectionScreen onNavigate={navigate} onSetRole={setUserRole} />
+        )
+      // Phase 2
+      case 'doctor_login':
+      case 'staff_login':
+        return <LoginScreen role={userRole} onNavigate={navigate} />
+      case 'doctor_forgot_password':
+      case 'staff_forgot_password':
+        return <ForgotPasswordScreen role={userRole} onNavigate={navigate} />
+      case 'doctor_otp':
+      case 'staff_otp':
+        return <OTPScreen role={userRole} onNavigate={navigate} />
+      case 'doctor_terms':
+      case 'staff_disclaimer':
+        return <TermsScreen role={userRole} onNavigate={navigate} />
+      // Phase 3
+      case 'doctor_home':
+        return (
+          <DoctorHome
+            onNavigate={navigate}
+            onSelectPatient={setSelectedPatient}
+          />
+        )
+      case 'staff_home':
+        return (
+          <StaffHome
+            onNavigate={navigate}
+            onSelectPatient={setSelectedPatient}
+          />
+        )
+      // Filtered Patient Lists
+      case 'pending_patients':
+        return (
+          <PendingPatientsScreen
+            onNavigate={navigate}
+            onSelectPatient={setSelectedPatient}
+          />
+        )
+      case 'critical_patients':
+        return (
+          <CriticalPatientsScreen
+            onNavigate={navigate}
+            onSelectPatient={setSelectedPatient}
+          />
+        )
+      case 'stable_patients':
+        return (
+          <StablePatientsScreen
+            onNavigate={navigate}
+            onSelectPatient={setSelectedPatient}
+          />
+        )
+      // Phase 4
+      case 'patient_list':
+        return (
+          <PatientListScreen
+            onNavigate={navigate}
+            onSelectPatient={setSelectedPatient}
+            selectedPatient={selectedPatient}
+            userRole={userRole}
+          />
+        )
+      case 'patient_overview':
+        return (
+          <PatientOverviewScreen
+            onNavigate={navigate}
+            onSelectPatient={setSelectedPatient}
+            selectedPatient={selectedPatient}
+            userRole={userRole}
+          />
+        )
+      case 'patient_oxygen':
+        return (
+          <PatientOxygenScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      case 'patient_abg':
+        return (
+          <PatientABGTrendScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      // Phase 5 (Staff)
+      case 'add_patient':
+        return <AddPatientScreen onNavigate={navigate} />
+      case 'baseline_copd':
+        return <BaselineCOPDScreen onNavigate={navigate} />
+      case 'gold_stage':
+        return <GOLDStageScreen onNavigate={navigate} />
+      case 'spirometry':
+        return <SpirometryEntryScreen onNavigate={navigate} />
+      case 'baseline_gas':
+        return <BaselineGasExchangeScreen onNavigate={navigate} />
+      case 'symptoms':
+        return <SymptomsEntryScreen onNavigate={navigate} />
+      case 'vitals':
+        return <VitalsEntryScreen onNavigate={navigate} />
+      case 'initial_abg':
+        return <ABGEntryScreen onNavigate={navigate} />
+      case 'abg_history':
+        return <ABGHistoryScreen onNavigate={navigate} />
+      // Phase 6 & 7 & 8 (Doctor)
+      case 'patient_summary':
+        return (
+          <PatientSummaryScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      case 'ai_risk':
+        return (
+          <AIRiskScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      case 'ai_trend':
+        return (
+          <AITrendAnalysisScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      case 'hypoxemia_cause':
+        return (
+          <HypoxemiaCauseScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      case 'oxygen_req':
+        return (
+          <OxygenRequirementScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      case 'controlled_logic':
+        return (
+          <ControlledOxygenLogicScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      case 'device_rec':
+        return (
+          <OxygenDeviceRecommendationScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      case 'doctor_override':
+        return (
+          <DoctorOverrideScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      case 'therapy_rec':
+        return (
+          <TherapyRecScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      case 'oxygen_weaning':
+        return (
+          <OxygenWeaningScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      case 'trend_decision':
+        return (
+          <TrendDecisionSummaryScreen
+            onNavigate={navigate}
+            selectedPatient={selectedPatient}
+          />
+        )
+      // Phase 9: Reassessment
+      case 'reassessment_timing':
+        return <ReassessmentTimingScreen onNavigate={navigate} />
+      case 'reassessment_alert':
+        return <ReassessmentDueAlertScreen onNavigate={navigate} />
+      case 'reassessment_checklist':
+        return <ReassessmentChecklistScreen onNavigate={navigate} />
+      case 'reassessment_outcome':
+        return <ReassessmentOutcomeScreen onNavigate={navigate} />
+      case 'escalation_criteria':
+        return <EscalationCriteriaScreen onNavigate={navigate} />
+      case 'niv_eligibility':
+        return <NIVEligibilityScreen onNavigate={navigate} />
+      case 'niv_rec':
+        return <NIVRecommendationScreen onNavigate={navigate} />
+      case 'icu_trigger':
+        return <ICUReviewTriggerScreen onNavigate={navigate} />
+      case 'escalation_summary':
+        return <EscalationSummaryScreen onNavigate={navigate} />
+      // Phase 10
+      case 'alerts_center':
+        return <AlertsScreen />
+      // Phase 11
+      case 'doctor_settings':
+      case 'staff_settings':
+        return (
+          <SettingsScreen
+            role={userRole}
+            onLogout={() => navigate('welcome')}
+            onNavigate={navigate}
+          />
+        )
+      case 'profile':
+        return <ProfileScreen role={userRole} onNavigate={navigate} />
+      case 'guidelines':
+        return <GuidelinesScreen role={userRole} onNavigate={navigate} />
+      case 'notifications':
+        return <NotificationsScreen role={userRole} onNavigate={navigate} />
+      case 'help':
+        return <HelpScreen role={userRole} onNavigate={navigate} />
+      default:
+        return (
+          <div className="p-10 text-center">
+            Screen "{currentScreen}" not implemented in this demo.
+          </div>
+        )
+    }
+  }
+  return (
+    <MobileFrame>
+      <div className="flex flex-col h-full bg-slate-50">
+        <div className="flex-1 overflow-hidden relative">{renderScreen()}</div>
+        <BottomNav
+          activeTab={activeTab}
+          onTabChange={handleTabChange}
+          visible={showBottomNav}
+        />
+      </div>
+    </MobileFrame>
+  )
+}
+
+```
+```components/Layout.tsx
+import React from 'react'
+import { Home, Users, Bell, Settings } from 'lucide-react'
+import { ScreenName } from '../types'
+interface MobileFrameProps {
+  children: React.ReactNode
+}
+export const MobileFrame: React.FC<MobileFrameProps> = ({ children }) => {
+  return (
+    <div className="flex min-h-screen w-full items-center justify-center bg-slate-100 p-4 font-sans text-slate-900">
+      <div className="relative flex h-[844px] w-[390px] flex-col overflow-hidden rounded-[40px] border-[8px] border-slate-900 bg-slate-50 shadow-2xl">
+        {/* Notch */}
+        <div className="absolute top-0 left-1/2 z-50 h-7 w-40 -translate-x-1/2 rounded-b-2xl bg-slate-900"></div>
+
+        {/* Status Bar Area */}
+        <div className="h-12 w-full bg-white flex items-end justify-between px-6 pb-2 text-xs font-medium text-slate-900 z-40">
+          <span>9:41</span>
+          <div className="flex gap-1.5">
+            <div className="h-2.5 w-2.5 rounded-full bg-slate-900"></div>
+            <div className="h-2.5 w-2.5 rounded-full bg-slate-900"></div>
+            <div className="h-2.5 w-4 rounded-full bg-slate-900"></div>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden bg-slate-50 scrollbar-hide">
+          {children}
+        </div>
+
+        {/* Home Indicator */}
+        <div className="absolute bottom-1 left-1/2 h-1 w-32 -translate-x-1/2 rounded-full bg-slate-900/20 z-50"></div>
+      </div>
+    </div>
+  )
+}
+interface BottomNavProps {
+  activeTab: 'home' | 'patients' | 'alerts' | 'settings'
+  onTabChange: (tab: 'home' | 'patients' | 'alerts' | 'settings') => void
+  visible: boolean
+}
+export const BottomNav: React.FC<BottomNavProps> = ({
+  activeTab,
+  onTabChange,
+  visible,
+}) => {
+  if (!visible) return null
+  const tabs = [
+    {
+      id: 'home',
+      icon: Home,
+      label: 'Home',
+    },
+    {
+      id: 'patients',
+      icon: Users,
+      label: 'Patients',
+    },
+    {
+      id: 'alerts',
+      icon: Bell,
+      label: 'Alerts',
+    },
+    {
+      id: 'settings',
+      icon: Settings,
+      label: 'Settings',
+    },
+  ] as const
+  return (
+    <div className="sticky bottom-0 w-full border-t border-slate-200 bg-white px-6 pb-6 pt-3 z-40">
+      <div className="flex justify-between items-center">
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id
+          return (
+            <button
+              key={tab.id}
+              onClick={() => onTabChange(tab.id)}
+              className={`flex flex-col items-center gap-1 transition-colors ${isActive ? 'text-teal-600' : 'text-slate-400 hover:text-slate-600'}`}
+            >
+              <tab.icon size={24} strokeWidth={isActive ? 2.5 : 2} />
+              <span className="text-[10px] font-medium">{tab.label}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+```
+```components/Shared.tsx
+import React from 'react'
+import {
+  ChevronLeft,
+  Check,
+  AlertTriangle,
+  Info,
+  Activity,
+  Wind,
+  Heart,
+} from 'lucide-react'
+// --- COLORS ---
+// Teal: bg-teal-600, text-teal-600
+// Blue: bg-blue-500
+// Status: bg-green-500, bg-amber-500, bg-red-500
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost'
+  fullWidth?: boolean
+  icon?: React.ReactNode
+}
+export const Button: React.FC<ButtonProps> = ({
+  children,
+  variant = 'primary',
+  fullWidth = false,
+  className = '',
+  icon,
+  ...props
+}) => {
+  const baseStyles =
+    'inline-flex items-center justify-center rounded-xl px-4 py-3.5 text-sm font-semibold transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none'
+  const variants = {
+    primary:
+      'bg-teal-600 text-white shadow-lg shadow-teal-600/20 hover:bg-teal-700',
+    secondary:
+      'bg-blue-600 text-white shadow-lg shadow-blue-600/20 hover:bg-blue-700',
+    outline: 'border-2 border-slate-200 text-slate-700 hover:bg-slate-50',
+    danger:
+      'bg-red-500 text-white shadow-lg shadow-red-500/20 hover:bg-red-600',
+    ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+  }
+  return (
+    <button
+      className={`${baseStyles} ${variants[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      {...props}
+    >
+      {icon && <span className="mr-2">{icon}</span>}
+      {children}
+    </button>
+  )
+}
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label: string
+  error?: string
+  helperText?: string
+}
+export const Input: React.FC<InputProps> = ({
+  label,
+  error,
+  helperText,
+  className = '',
+  ...props
+}) => {
+  return (
+    <div className={`space-y-1.5 ${className}`}>
+      <label className="block text-sm font-medium text-slate-700">
+        {label}
+      </label>
+      <input
+        className={`w-full rounded-xl border px-4 py-3 text-slate-900 placeholder-slate-400 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500 ${error ? 'border-red-500 bg-red-50' : 'border-slate-200 bg-white'}`}
+        {...props}
+      />
+      {helperText && !error && (
+        <p className="text-xs text-slate-500">{helperText}</p>
+      )}
+      {error && <p className="text-xs text-red-600">{error}</p>}
+    </div>
+  )
+}
+interface CardProps {
+  children: React.ReactNode
+  className?: string
+  onClick?: () => void
+  title?: string
+  subtitle?: string
+  icon?: React.ReactNode
+  active?: boolean
+}
+export const Card: React.FC<CardProps> = ({
+  children,
+  className = '',
+  onClick,
+  title,
+  subtitle,
+  icon,
+  active,
+}) => {
+  return (
+    <div
+      onClick={onClick}
+      className={`relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm transition-all border ${active ? 'border-teal-500 ring-1 ring-teal-500' : 'border-slate-100'} ${onClick ? 'cursor-pointer active:scale-[0.98]' : ''} ${className}`}
+    >
+      {(title || icon) && (
+        <div className="flex items-start justify-between mb-3">
+          <div>
+            {title && <h3 className="font-semibold text-slate-900">{title}</h3>}
+            {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
+          </div>
+          {icon && <div className="text-teal-600">{icon}</div>}
+        </div>
+      )}
+      {children}
+    </div>
+  )
+}
+export const Badge: React.FC<{
+  status: 'stable' | 'warning' | 'critical' | 'neutral' | 'success'
+  text?: string
+}> = ({ status, text }) => {
+  const styles = {
+    stable: 'bg-green-100 text-green-700 border-green-200',
+    success: 'bg-green-100 text-green-700 border-green-200',
+    warning: 'bg-amber-100 text-amber-700 border-amber-200',
+    critical: 'bg-red-100 text-red-700 border-red-200',
+    neutral: 'bg-slate-100 text-slate-600 border-slate-200',
+  }
+  const labels = {
+    stable: 'Stable',
+    success: 'Success',
+    warning: 'Warning',
+    critical: 'Critical',
+    neutral: 'Neutral',
+  }
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${styles[status]}`}
+    >
+      {text || labels[status]}
+    </span>
+  )
+}
+export const Header: React.FC<{
+  title: string
+  onBack?: () => void
+  rightAction?: React.ReactNode
+}> = ({ title, onBack, rightAction }) => {
+  return (
+    <header className="sticky top-0 z-10 flex items-center justify-between bg-white/80 px-4 py-3 backdrop-blur-md border-b border-slate-100">
+      <div className="flex items-center gap-3">
+        {onBack && (
+          <button
+            onClick={onBack}
+            className="rounded-full p-2 text-slate-600 hover:bg-slate-100"
+          >
+            <ChevronLeft size={24} />
+          </button>
+        )}
+        <h1 className="text-lg font-bold text-slate-900 truncate max-w-[200px]">
+          {title}
+        </h1>
+      </div>
+      {rightAction}
+    </header>
+  )
+}
+export const ProgressRing: React.FC<{
+  value: number
+  size?: number
+  stroke?: number
+}> = ({ value, size = 120, stroke = 8 }) => {
+  const radius = (size - stroke) / 2
+  const circumference = radius * 2 * Math.PI
+  const offset = circumference - (value / 100) * circumference
+  let color = 'text-green-500'
+  if (value < 88) color = 'text-red-500'
+  else if (value > 92 && value < 95) color = 'text-amber-500'
+  return (
+    <div
+      className="relative flex items-center justify-center"
+      style={{
+        width: size,
+        height: size,
+      }}
+    >
+      <svg className="transform -rotate-90 w-full h-full">
+        <circle
+          className="text-slate-100"
+          strokeWidth={stroke}
+          stroke="currentColor"
+          fill="transparent"
+          r={radius}
+          cx={size / 2}
+          cy={size / 2}
+        />
+        <circle
+          className={`${color} transition-all duration-1000 ease-out`}
+          strokeWidth={stroke}
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+          stroke="currentColor"
+          fill="transparent"
+          r={radius}
+          cx={size / 2}
+          cy={size / 2}
+        />
+      </svg>
+      <div className="absolute flex flex-col items-center">
+        <span className="text-3xl font-bold text-slate-900">{value}%</span>
+        <span className="text-xs text-slate-500">SpO₂</span>
+      </div>
+    </div>
+  )
+}
+export const SectionTitle: React.FC<{
+  children: React.ReactNode
+}> = ({ children }) => (
+  <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3 mt-6 px-1">
+    {children}
+  </h2>
+)
+
+```
+```data.ts
+import { Patient, Alert } from './types'
+
+export const MOCK_PATIENTS: Patient[] = [
+  {
+    id: 'P001',
+    name: 'Robert Chen',
+    age: 68,
+    gender: 'M',
+    bed: 'B-102',
+    ward: 'Respiratory',
+    status: 'critical',
+    spo2: 86,
+    targetSpo2: '88-92%',
+    diagnosis: 'COPD Exacerbation',
+    admissionDate: '2023-10-15',
+    lastUpdated: '10 mins ago',
+  },
+  {
+    id: 'P002',
+    name: 'Sarah Johnson',
+    age: 72,
+    gender: 'F',
+    bed: 'B-104',
+    ward: 'Respiratory',
+    status: 'warning',
+    spo2: 89,
+    targetSpo2: '88-92%',
+    diagnosis: 'COPD + Pneumonia',
+    admissionDate: '2023-10-18',
+    lastUpdated: '2 hours ago',
+  },
+  {
+    id: 'P003',
+    name: 'James Wilson',
+    age: 65,
+    gender: 'M',
+    bed: 'B-105',
+    ward: 'General',
+    status: 'stable',
+    spo2: 94,
+    targetSpo2: '94-98%',
+    diagnosis: 'Mild COPD',
+    admissionDate: '2023-10-20',
+    lastUpdated: '4 hours ago',
+  },
+  {
+    id: 'P004',
+    name: 'Maria Garcia',
+    age: 70,
+    gender: 'F',
+    bed: 'B-108',
+    ward: 'Respiratory',
+    status: 'critical',
+    spo2: 85,
+    targetSpo2: '88-92%',
+    diagnosis: 'Severe COPD',
+    admissionDate: '2023-10-21',
+    lastUpdated: '5 mins ago',
+  },
+]
+
+export const MOCK_ALERTS: Alert[] = [
+  {
+    id: 'A001',
+    type: 'oxygen',
+    severity: 'high',
+    message: 'SpO2 dropped below 88% for 15 mins',
+    timestamp: '10:42 AM',
+    patientName: 'Robert Chen',
+    isRead: false,
+  },
+  {
+    id: 'A002',
+    type: 'ai_risk',
+    severity: 'medium',
+    message: 'AI Risk Score increased to Moderate',
+    timestamp: '09:15 AM',
+    patientName: 'Sarah Johnson',
+    isRead: false,
+  },
+  {
+    id: 'A003',
+    type: 'abg',
+    severity: 'high',
+    message: 'pH < 7.35 (Acidosis detected)',
+    timestamp: '08:30 AM',
+    patientName: 'Robert Chen',
+    isRead: true,
+  },
+]
+
+```
+```index.css
+/* URL IMPORTS (SUCH AS FONT IMPORTS) SHOULD BE KEPT ABOVE TAILWIND IMPORTS - DO NOT DELETE THIS COMMENT */
+
+/* PLEASE NOTE: THESE TAILWIND IMPORTS SHOULD NEVER BE DELETED - DO NOT DELETE THIS COMMENT */
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+/* DO NOT DELETE THESE TAILWIND IMPORTS, OTHERWISE THE STYLING WILL NOT RENDER AT ALL - DO NOT DELETE THIS COMMENT */
+```
+```index.tsx
+import './index.css'
+import React from "react";
+import { render } from "react-dom";
+import { App } from "./App";
+
+render(<App />, document.getElementById("root"));
+
+```
+```screens/Dashboard.tsx
+import React, { useState } from 'react'
+import {
+  Users,
+  User,
+  AlertCircle,
+  Clock,
+  Plus,
+  Activity,
+  FileText,
+  ChevronRight,
+  Bell,
+  Mail,
+  Phone,
+  HelpCircle,
+  BookOpen,
+  AlertTriangle,
+  CheckCircle,
+  Save,
+} from 'lucide-react'
+import {
+  Card,
+  Badge,
+  Button,
+  SectionTitle,
+  Header,
+  Input,
+} from '../components/Shared'
+import { ScreenName, Patient, Alert, UserRole } from '../types'
+import { MOCK_PATIENTS, MOCK_ALERTS } from '../data'
+interface Props {
+  onNavigate: (screen: ScreenName) => void
+  onSelectPatient: (patient: Patient) => void
+}
+// --- PHASE 3: HOME ---
+export const DoctorHome: React.FC<Props> = ({
+  onNavigate,
+  onSelectPatient,
+}) => {
+  const criticalPatients = MOCK_PATIENTS.filter((p) => p.status === 'critical')
+  const warningPatients = MOCK_PATIENTS.filter((p) => p.status === 'warning')
+  return (
+    <div className="flex flex-col h-full pb-20">
+      <div className="bg-teal-600 px-6 pt-12 pb-8 rounded-b-[32px] shadow-lg">
+        <div className="flex justify-between items-start mb-6">
+          <div>
+            <p className="text-teal-100 text-sm font-medium">Welcome back,</p>
+            <h1 className="text-2xl font-bold text-white">Dr. Sarah Wilson</h1>
+          </div>
+          <button
+            onClick={() => onNavigate('alerts_center')}
+            className="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center text-white backdrop-blur-sm relative"
+          >
+            <Bell size={20} />
+            <div className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-red-400 border-2 border-teal-600"></div>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3">
+          <button
+            onClick={() => onNavigate('patient_list')}
+            className="bg-white/10 backdrop-blur-md rounded-xl p-3 text-center border border-white/10 hover:bg-white/20 transition-colors active:scale-95"
+          >
+            <div className="text-2xl font-bold text-white">
+              {MOCK_PATIENTS.length}
+            </div>
+            <div className="text-[10px] text-teal-100 uppercase tracking-wide">
+              Total
+            </div>
+          </button>
+          <button
+            onClick={() => onNavigate('critical_patients')}
+            className="bg-red-500/20 backdrop-blur-md rounded-xl p-3 text-center border border-red-400/30 hover:bg-red-500/30 transition-colors active:scale-95"
+          >
+            <div className="text-2xl font-bold text-white">
+              {criticalPatients.length}
+            </div>
+            <div className="text-[10px] text-red-100 uppercase tracking-wide">
+              Critical
+            </div>
+          </button>
+          <button
+            onClick={() => onNavigate('pending_patients')}
+            className="bg-amber-500/20 backdrop-blur-md rounded-xl p-3 text-center border border-amber-400/30 hover:bg-amber-500/30 transition-colors active:scale-95"
+          >
+            <div className="text-2xl font-bold text-white">
+              {warningPatients.length}
+            </div>
+            <div className="text-[10px] text-amber-100 uppercase tracking-wide">
+              Pending
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div className="px-6 mt-6 overflow-y-auto">
+        <SectionTitle>Patients Needing Attention</SectionTitle>
+        <div className="space-y-3 mt-2">
+          {[...criticalPatients, ...warningPatients].map((patient) => (
+            <Card
+              key={patient.id}
+              onClick={() => {
+                onSelectPatient(patient)
+                onNavigate('patient_overview')
+              }}
+              className="flex items-center justify-between p-4"
+            >
+              <div className="flex items-center gap-3">
+                <div
+                  className={`h-2 w-2 rounded-full ${patient.status === 'critical' ? 'bg-red-500' : 'bg-amber-500'}`}
+                ></div>
+                <div>
+                  <h3 className="font-semibold text-slate-900">
+                    {patient.name}
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    {patient.bed} • SpO₂ {patient.spo2}%
+                  </p>
+                </div>
+              </div>
+              <ChevronRight size={20} className="text-slate-300" />
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+export const PendingPatientsScreen: React.FC<Props> = ({
+  onNavigate,
+  onSelectPatient,
+}) => {
+  const pendingPatients = MOCK_PATIENTS.filter((p) => p.status === 'warning')
+  return (
+    <div className="flex flex-col h-full pb-20 bg-slate-50">
+      <Header
+        title="Pending Patients"
+        onBack={() => onNavigate('doctor_home')}
+      />
+
+      <div className="px-4 py-3">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4 flex items-start gap-3">
+          <AlertTriangle size={20} className="text-amber-600 mt-0.5 shrink-0" />
+          <div>
+            <p className="text-sm font-medium text-amber-800">
+              Awaiting Review
+            </p>
+            <p className="text-xs text-amber-700 mt-1">
+              These patients require your clinical assessment and decision.
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          {pendingPatients.length === 0 ? (
+            <div className="text-center py-12">
+              <CheckCircle size={48} className="text-green-400 mx-auto mb-3" />
+              <p className="text-slate-500">No pending patients</p>
+            </div>
+          ) : (
+            pendingPatients.map((patient) => (
+              <Card
+                key={patient.id}
+                onClick={() => {
+                  onSelectPatient(patient)
+                  onNavigate('patient_overview')
+                }}
+                className="flex flex-col gap-3 p-4 border-l-4 border-l-amber-500"
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="font-bold text-slate-900">{patient.name}</h3>
+                    <p className="text-xs text-slate-500">
+                      ID: {patient.id} • {patient.age}y/{patient.gender}
+                    </p>
+                  </div>
+                  <Badge status="warning" text="Pending" />
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 py-2 border-t border-slate-100 mt-1">
+                  <div className="text-center">
+                    <div className="text-[10px] text-slate-400 uppercase">
+                      SpO₂
+                    </div>
+                    <div className="font-bold text-slate-900">
+                      {patient.spo2}%
+                    </div>
+                  </div>
+                  <div className="text-center border-l border-slate-100">
+                    <div className="text-[10px] text-slate-400 uppercase">
+                      Ward
+                    </div>
+                    <div className="font-medium text-slate-900 text-sm">
+                      {patient.ward}
+                    </div>
+                  </div>
+                  <div className="text-center border-l border-slate-100">
+                    <div className="text-[10px] text-slate-400 uppercase">
+                      Bed
+                    </div>
+                    <div className="font-medium text-slate-900 text-sm">
+                      {patient.bed}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                  <span className="text-xs text-slate-500">
+                    Last updated: {patient.lastUpdated}
+                  </span>
+                  <ChevronRight size={18} className="text-slate-300" />
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+export const CriticalPatientsScreen: React.FC<Props> = ({
+  onNavigate,
+  onSelectPatient,
+}) => {
+  const criticalPatients = MOCK_PATIENTS.filter((p) => p.status === 'critical')
+  return (
+    <div className="flex flex-col h-full pb-20 bg-slate-50">
+      <Header
+        title="Critical Patients"
+        onBack={() => onNavigate('doctor_home')}
+      />
+
+      <div className="px-4 py-3">
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-4 flex items-start gap-3">
+          <AlertCircle size={20} className="text-red-600 mt-0.5 shrink-0" />
+          <div>
+            <p className="text-sm font-medium text-red-800">
+              Immediate Attention Required
+            </p>
+            <p className="text-xs text-red-700 mt-1">
+              These patients have critical status and need urgent review.
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          {criticalPatients.length === 0 ? (
+            <div className="text-center py-12">
+              <CheckCircle size={48} className="text-green-400 mx-auto mb-3" />
+              <p className="text-slate-500">No critical patients</p>
+            </div>
+          ) : (
+            criticalPatients.map((patient) => (
+              <Card
+                key={patient.id}
+                onClick={() => {
+                  onSelectPatient(patient)
+                  onNavigate('patient_overview')
+                }}
+                className="flex flex-col gap-3 p-4 border-l-4 border-l-red-500"
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="font-bold text-slate-900">{patient.name}</h3>
+                    <p className="text-xs text-slate-500">
+                      ID: {patient.id} • {patient.age}y/{patient.gender}
+                    </p>
+                  </div>
+                  <Badge status="critical" />
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 py-2 border-t border-slate-100 mt-1">
+                  <div className="text-center">
+                    <div className="text-[10px] text-slate-400 uppercase">
+                      SpO₂
+                    </div>
+                    <div className="font-bold text-red-600">
+                      {patient.spo2}%
+                    </div>
+                  </div>
+                  <div className="text-center border-l border-slate-100">
+                    <div className="text-[10px] text-slate-400 uppercase">
+                      Ward
+                    </div>
+                    <div className="font-medium text-slate-900 text-sm">
+                      {patient.ward}
+                    </div>
+                  </div>
+                  <div className="text-center border-l border-slate-100">
+                    <div className="text-[10px] text-slate-400 uppercase">
+                      Bed
+                    </div>
+                    <div className="font-medium text-slate-900 text-sm">
+                      {patient.bed}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                  <span className="text-xs text-slate-500">
+                    Last updated: {patient.lastUpdated}
+                  </span>
+                  <ChevronRight size={18} className="text-slate-300" />
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+export const StablePatientsScreen: React.FC<Props> = ({
+  onNavigate,
+  onSelectPatient,
+}) => {
+  const stablePatients = MOCK_PATIENTS.filter((p) => p.status === 'stable')
+  return (
+    <div className="flex flex-col h-full pb-20 bg-slate-50">
+      <Header
+        title="Stable Patients"
+        onBack={() => onNavigate('doctor_home')}
+      />
+
+      <div className="px-4 py-3">
+        <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-4 flex items-start gap-3">
+          <CheckCircle size={20} className="text-green-600 mt-0.5 shrink-0" />
+          <div>
+            <p className="text-sm font-medium text-green-800">
+              Stable Condition
+            </p>
+            <p className="text-xs text-green-700 mt-1">
+              These patients are currently stable and within target ranges.
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          {stablePatients.length === 0 ? (
+            <div className="text-center py-12">
+              <Users size={48} className="text-slate-300 mx-auto mb-3" />
+              <p className="text-slate-500">No stable patients</p>
+            </div>
+          ) : (
+            stablePatients.map((patient) => (
+              <Card
+                key={patient.id}
+                onClick={() => {
+                  onSelectPatient(patient)
+                  onNavigate('patient_overview')
+                }}
+                className="flex flex-col gap-3 p-4 border-l-4 border-l-green-500"
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="font-bold text-slate-900">{patient.name}</h3>
+                    <p className="text-xs text-slate-500">
+                      ID: {patient.id} • {patient.age}y/{patient.gender}
+                    </p>
+                  </div>
+                  <Badge status="stable" />
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 py-2 border-t border-slate-100 mt-1">
+                  <div className="text-center">
+                    <div className="text-[10px] text-slate-400 uppercase">
+                      SpO₂
+                    </div>
+                    <div className="font-bold text-green-600">
+                      {patient.spo2}%
+                    </div>
+                  </div>
+                  <div className="text-center border-l border-slate-100">
+                    <div className="text-[10px] text-slate-400 uppercase">
+                      Ward
+                    </div>
+                    <div className="font-medium text-slate-900 text-sm">
+                      {patient.ward}
+                    </div>
+                  </div>
+                  <div className="text-center border-l border-slate-100">
+                    <div className="text-[10px] text-slate-400 uppercase">
+                      Bed
+                    </div>
+                    <div className="font-medium text-slate-900 text-sm">
+                      {patient.bed}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                  <span className="text-xs text-slate-500">
+                    Last updated: {patient.lastUpdated}
+                  </span>
+                  <ChevronRight size={18} className="text-slate-300" />
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+export const StaffHome: React.FC<Props> = ({ onNavigate }) => {
+  const tasks = [
+    {
+      icon: Plus,
+      label: 'Add Patient',
+      screen: 'add_patient',
+      color: 'bg-teal-100 text-teal-700',
+    },
+    {
+      icon: Activity,
+      label: 'Enter Vitals',
+      screen: 'vitals',
+      color: 'bg-blue-100 text-blue-700',
+    },
+    {
+      icon: FileText,
+      label: 'Enter Symptoms',
+      screen: 'symptoms',
+      color: 'bg-indigo-100 text-indigo-700',
+    },
+    {
+      icon: Clock,
+      label: 'Enter ABG',
+      screen: 'initial_abg',
+      color: 'bg-purple-100 text-purple-700',
+    },
+  ]
+  return (
+    <div className="flex flex-col h-full pb-20">
+      <div className="bg-white px-6 pt-12 pb-6 border-b border-slate-100">
+        <h1 className="text-2xl font-bold text-slate-900">Staff Dashboard</h1>
+        <p className="text-slate-500">Shift: Morning (07:00 - 15:00)</p>
+      </div>
+
+      <div className="p-6 overflow-y-auto">
+        <SectionTitle>Quick Actions</SectionTitle>
+        <div className="grid grid-cols-2 gap-4 mt-2">
+          {tasks.map((task, i) => (
+            <button
+              key={i}
+              onClick={() => onNavigate(task.screen as ScreenName)}
+              className="flex flex-col items-center justify-center p-6 bg-white rounded-2xl shadow-sm border border-slate-100 hover:border-teal-500 transition-all active:scale-95"
+            >
+              <div
+                className={`h-12 w-12 rounded-full flex items-center justify-center mb-3 ${task.color}`}
+              >
+                <task.icon size={24} />
+              </div>
+              <span className="font-semibold text-slate-900 text-sm">
+                {task.label}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <SectionTitle>Reassessment Reminders</SectionTitle>
+        <div className="space-y-3 mt-2">
+          <Card className="flex items-start gap-3 p-4 border-l-4 border-l-amber-500">
+            <Clock size={20} className="text-amber-500 mt-0.5" />
+            <div>
+              <h3 className="font-semibold text-slate-900">SpO₂ Check Due</h3>
+              <p className="text-sm text-slate-500">Robert Chen • Bed 102</p>
+              <p className="text-xs text-amber-600 mt-1 font-medium">
+                Overdue by 5 mins
+              </p>
+            </div>
+          </Card>
+          <Card className="flex items-start gap-3 p-4 border-l-4 border-l-blue-500">
+            <Activity size={20} className="text-blue-500 mt-0.5" />
+            <div>
+              <h3 className="font-semibold text-slate-900">
+                ABG Sample Required
+              </h3>
+              <p className="text-sm text-slate-500">Sarah Johnson • Bed 104</p>
+              <p className="text-xs text-blue-600 mt-1 font-medium">
+                Due in 15 mins
+              </p>
+            </div>
+          </Card>
+        </div>
+      </div>
+    </div>
+  )
+}
+// --- PHASE 10: ALERTS ---
+export const AlertsScreen: React.FC = () => {
+  const [filter, setFilter] = useState<'all' | 'oxygen' | 'abg' | 'ai'>('all')
+  const filteredAlerts =
+    filter === 'all'
+      ? MOCK_ALERTS
+      : MOCK_ALERTS.filter((a) => a.type.includes(filter))
+  return (
+    <div className="flex flex-col h-full pb-20 bg-slate-50">
+      <Header title="Alerts Center" />
+
+      <div className="px-4 py-3 flex gap-2 overflow-x-auto scrollbar-hide">
+        {['all', 'oxygen', 'abg', 'ai'].map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f as any)}
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold capitalize whitespace-nowrap transition-colors ${filter === f ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}
+          >
+            {f === 'ai' ? 'AI Risk' : f}
+          </button>
+        ))}
+      </div>
+
+      <div className="px-4 space-y-3 overflow-y-auto">
+        {filteredAlerts.map((alert) => (
+          <Card
+            key={alert.id}
+            className={`p-4 ${!alert.isRead ? 'bg-white border-l-4 border-l-teal-500' : 'bg-slate-50 opacity-70'}`}
+          >
+            <div className="flex justify-between items-start mb-1">
+              <Badge
+                status={
+                  alert.severity === 'high'
+                    ? 'critical'
+                    : alert.severity === 'medium'
+                      ? 'warning'
+                      : 'stable'
+                }
+                text={alert.severity.toUpperCase()}
+              />
+              <span className="text-xs text-slate-400">{alert.timestamp}</span>
+            </div>
+            <h3 className="font-bold text-slate-900 mt-2">
+              {alert.patientName}
+            </h3>
+            <p className="text-sm text-slate-600 mt-1">{alert.message}</p>
+            {!alert.isRead && (
+              <button className="mt-3 text-xs font-semibold text-teal-600 hover:text-teal-700">
+                Mark as Reviewed
+              </button>
+            )}
+          </Card>
+        ))}
+      </div>
+    </div>
+  )
+}
+// --- PHASE 11: SETTINGS ---
+export const SettingsScreen: React.FC<{
+  role: UserRole
+  onLogout: () => void
+  onNavigate: (s: ScreenName) => void
+}> = ({ role, onLogout, onNavigate }) => {
+  const menuItems = [
+    {
+      icon: User,
+      label: 'Profile Information',
+      sub: 'Manage account details',
+      screen: 'profile',
+    },
+    {
+      icon: FileText,
+      label: 'Clinical Guidelines',
+      sub: 'GOLD / BTS Standards',
+      screen: 'guidelines',
+    },
+    {
+      icon: Bell,
+      label: 'Notification Preferences',
+      sub: 'Push & In-app alerts',
+      screen: 'notifications',
+    },
+    {
+      icon: AlertCircle,
+      label: 'Help & Support',
+      sub: 'FAQs and contact',
+      screen: 'help',
+    },
+  ]
+  return (
+    <div className="flex flex-col h-full pb-20 bg-slate-50">
+      <Header title="Settings" />
+
+      <div className="p-4 overflow-y-auto">
+        <div className="flex items-center gap-4 mb-8 bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+          <div className="h-16 w-16 rounded-full bg-teal-100 flex items-center justify-center text-teal-600 text-xl font-bold">
+            {role === 'doctor' ? 'DR' : 'CS'}
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">
+              {role === 'doctor' ? 'Dr. Sarah Wilson' : 'Staff Member'}
+            </h2>
+            <p className="text-sm text-slate-500">
+              {role === 'doctor' ? 'Pulmonologist' : 'Respiratory Therapist'}
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          {menuItems.map((item, i) => (
+            <button
+              key={i}
+              onClick={() => onNavigate(item.screen as ScreenName)}
+              className="w-full flex items-center gap-4 p-4 bg-white rounded-xl border border-slate-100 hover:bg-slate-50 transition-colors text-left"
+            >
+              <div className="text-slate-400">{<item.icon size={20} />}</div>
+              <div className="flex-1">
+                <h3 className="text-sm font-semibold text-slate-900">
+                  {item.label}
+                </h3>
+                <p className="text-xs text-slate-500">{item.sub}</p>
+              </div>
+              <ChevronRight size={16} className="text-slate-300" />
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-8">
+          <Button
+            variant="outline"
+            fullWidth
+            onClick={onLogout}
+            className="text-red-600 border-red-100 hover:bg-red-50"
+          >
+            Log Out
+          </Button>
+          <p className="text-center text-xs text-slate-400 mt-4">
+            Version 1.0.2 (Build 2024.1)
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const ProfileScreen: React.FC<{
+  role: UserRole
+  onNavigate: (s: ScreenName) => void
+}> = ({ role, onNavigate }) => {
+  const isDoctor = role === 'doctor'
+  const [saved, setSaved] = useState(false)
+  const [name, setName] = useState(
+    isDoctor ? 'Dr. Sarah Wilson' : 'Staff Member',
+  )
+  const [email, setEmail] = useState(
+    isDoctor ? 'sarah.wilson@hospital.com' : 'staff@hospital.com',
+  )
+  const [department, setDepartment] = useState('Respiratory Medicine')
+  const handleSave = () => {
+    setSaved(true)
+    setTimeout(() => setSaved(false), 2000)
+  }
+  return (
+    <div className="flex flex-col h-full bg-white pb-20">
+      <Header
+        title="Profile Information"
+        onBack={() =>
+          onNavigate(isDoctor ? 'doctor_settings' : 'staff_settings')
+        }
+      />
+      <div className="p-6 space-y-6 overflow-y-auto flex-1">
+        <div className="flex flex-col items-center mb-6">
+          <div className="h-24 w-24 rounded-full bg-teal-100 flex items-center justify-center text-teal-600 text-3xl font-bold mb-3 relative">
+            {isDoctor ? 'DR' : 'CS'}
+          </div>
+          <button className="text-sm text-teal-600 font-medium">
+            Change Photo
+          </button>
+        </div>
+
+        <Input
+          label="Full Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <Input
+          label="Email Address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Input
+          label="Department"
+          value={department}
+          onChange={(e) => setDepartment(e.target.value)}
+        />
+        <Input label="Employee ID" defaultValue="EMP-2024-8892" disabled />
+        <Input
+          label="Role"
+          defaultValue={
+            isDoctor ? 'Doctor - Pulmonologist' : 'Respiratory Therapist'
+          }
+          disabled
+        />
+      </div>
+
+      <div className="p-6 border-t border-slate-100 bg-white">
+        {saved && (
+          <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-3 flex items-center gap-2">
+            <CheckCircle size={16} className="text-green-600" />
+            <span className="text-sm text-green-800 font-medium">
+              Profile saved successfully!
+            </span>
+          </div>
+        )}
+        <Button fullWidth onClick={handleSave} icon={<Save size={18} />}>
+          Save Profile
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const GuidelinesScreen: React.FC<{
+  role: UserRole
+  onNavigate: (s: ScreenName) => void
+}> = ({ role, onNavigate }) => {
+  const isDoctor = role === 'doctor'
+  return (
+    <div className="flex flex-col h-full bg-white pb-20">
+      <Header
+        title="Clinical Guidelines"
+        onBack={() =>
+          onNavigate(isDoctor ? 'doctor_settings' : 'staff_settings')
+        }
+      />
+      <div className="p-6 space-y-4 overflow-y-auto">
+        <Card className="p-4 border-l-4 border-l-teal-500">
+          <h3 className="font-bold text-slate-900 mb-1">GOLD 2024 Report</h3>
+          <p className="text-sm text-slate-500 mb-3">
+            Global Strategy for Diagnosis, Management, and Prevention of COPD
+          </p>
+          <Button variant="outline" className="text-xs py-2 h-auto">
+            View PDF
+          </Button>
+        </Card>
+
+        <Card className="p-4 border-l-4 border-l-blue-500">
+          <h3 className="font-bold text-slate-900 mb-1">
+            BTS Oxygen Guidelines
+          </h3>
+          <p className="text-sm text-slate-500 mb-3">
+            British Thoracic Society Guideline for Oxygen Use in Adults
+          </p>
+          <Button variant="outline" className="text-xs py-2 h-auto">
+            View PDF
+          </Button>
+        </Card>
+
+        <SectionTitle>Quick Reference</SectionTitle>
+        <div className="space-y-2 text-sm text-slate-600">
+          <div className="p-3 bg-slate-50 rounded-lg">
+            <span className="font-bold block text-slate-900">Target SpO₂</span>
+            88-92% for patients at risk of hypercapnia
+          </div>
+          <div className="p-3 bg-slate-50 rounded-lg">
+            <span className="font-bold block text-slate-900">
+              NIV Indications
+            </span>
+            pH &lt; 7.35 and PaCO₂ &gt; 6.0 kPa despite optimal medical therapy
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const NotificationsScreen: React.FC<{
+  role: UserRole
+  onNavigate: (s: ScreenName) => void
+}> = ({ role, onNavigate }) => {
+  const isDoctor = role === 'doctor'
+  const [saved, setSaved] = useState(false)
+  const [toggles, setToggles] = useState({
+    critical: true,
+    abg: true,
+    shift: false,
+    updates: true,
+  })
+  const toggle = (key: keyof typeof toggles) => {
+    setToggles({
+      ...toggles,
+      [key]: !toggles[key],
+    })
+  }
+  const handleSave = () => {
+    setSaved(true)
+    setTimeout(() => setSaved(false), 2000)
+  }
+  return (
+    <div className="flex flex-col h-full bg-white pb-20">
+      <Header
+        title="Notifications"
+        onBack={() =>
+          onNavigate(isDoctor ? 'doctor_settings' : 'staff_settings')
+        }
+      />
+      <div className="p-6 space-y-6 overflow-y-auto flex-1">
+        <SectionTitle>Push Notifications</SectionTitle>
+
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-medium text-slate-900">Critical Alerts</p>
+              <p className="text-xs text-slate-500">
+                SpO₂ drops, Acidosis events
+              </p>
+            </div>
+            <div
+              onClick={() => toggle('critical')}
+              className={`w-12 h-7 rounded-full transition-colors relative cursor-pointer ${toggles.critical ? 'bg-teal-600' : 'bg-slate-200'}`}
+            >
+              <div
+                className={`absolute top-1 h-5 w-5 bg-white rounded-full transition-transform shadow-sm ${toggles.critical ? 'left-6' : 'left-1'}`}
+              ></div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-medium text-slate-900">ABG Results</p>
+              <p className="text-xs text-slate-500">New lab data available</p>
+            </div>
+            <div
+              onClick={() => toggle('abg')}
+              className={`w-12 h-7 rounded-full transition-colors relative cursor-pointer ${toggles.abg ? 'bg-teal-600' : 'bg-slate-200'}`}
+            >
+              <div
+                className={`absolute top-1 h-5 w-5 bg-white rounded-full transition-transform shadow-sm ${toggles.abg ? 'left-6' : 'left-1'}`}
+              ></div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-medium text-slate-900">Shift Handover</p>
+              <p className="text-xs text-slate-500">
+                Start/End of shift summaries
+              </p>
+            </div>
+            <div
+              onClick={() => toggle('shift')}
+              className={`w-12 h-7 rounded-full transition-colors relative cursor-pointer ${toggles.shift ? 'bg-teal-600' : 'bg-slate-200'}`}
+            >
+              <div
+                className={`absolute top-1 h-5 w-5 bg-white rounded-full transition-transform shadow-sm ${toggles.shift ? 'left-6' : 'left-1'}`}
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <SectionTitle>System</SectionTitle>
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="font-medium text-slate-900">App Updates</p>
+            <p className="text-xs text-slate-500">
+              New features and maintenance
+            </p>
+          </div>
+          <div
+            onClick={() => toggle('updates')}
+            className={`w-12 h-7 rounded-full transition-colors relative cursor-pointer ${toggles.updates ? 'bg-teal-600' : 'bg-slate-200'}`}
+          >
+            <div
+              className={`absolute top-1 h-5 w-5 bg-white rounded-full transition-transform shadow-sm ${toggles.updates ? 'left-6' : 'left-1'}`}
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div className="p-6 border-t border-slate-100 bg-white">
+        {saved && (
+          <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-3 flex items-center gap-2">
+            <CheckCircle size={16} className="text-green-600" />
+            <span className="text-sm text-green-800 font-medium">
+              Preferences saved!
+            </span>
+          </div>
+        )}
+        <Button fullWidth onClick={handleSave} icon={<Save size={18} />}>
+          Save Preferences
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const HelpScreen: React.FC<{
+  role: UserRole
+  onNavigate: (s: ScreenName) => void
+}> = ({ role, onNavigate }) => {
+  const isDoctor = role === 'doctor'
+  return (
+    <div className="flex flex-col h-full bg-white pb-20">
+      <Header
+        title="Help & Support"
+        onBack={() =>
+          onNavigate(isDoctor ? 'doctor_settings' : 'staff_settings')
+        }
+      />
+      <div className="p-6 space-y-6 overflow-y-auto">
+        <div className="bg-teal-50 p-6 rounded-2xl text-center">
+          <HelpCircle size={48} className="text-teal-600 mx-auto mb-3" />
+          <h2 className="text-lg font-bold text-slate-900">How can we help?</h2>
+          <p className="text-sm text-slate-500">
+            Find answers to common questions or contact our support team.
+          </p>
+        </div>
+
+        <SectionTitle>Contact Support</SectionTitle>
+        <div className="grid grid-cols-2 gap-4">
+          <Card className="p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-teal-500">
+            <Phone size={24} className="text-slate-400" />
+            <span className="font-medium text-slate-900">Call IT</span>
+          </Card>
+          <Card className="p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-teal-500">
+            <Mail size={24} className="text-slate-400" />
+            <span className="font-medium text-slate-900">Email</span>
+          </Card>
+        </div>
+
+        <SectionTitle>FAQ</SectionTitle>
+        <div className="space-y-3">
+          <Card className="p-4">
+            <h3 className="font-medium text-slate-900 mb-1">
+              How do I reset my password?
+            </h3>
+            <p className="text-xs text-slate-500">
+              Go to the login screen and tap "Forgot Password". Follow the
+              instructions sent to your email.
+            </p>
+          </Card>
+          <Card className="p-4">
+            <h3 className="font-medium text-slate-900 mb-1">
+              Why is the screen red?
+            </h3>
+            <p className="text-xs text-slate-500">
+              Red screens indicate critical alerts or high-risk situations
+              requiring immediate attention.
+            </p>
+          </Card>
+          <Card className="p-4">
+            <h3 className="font-medium text-slate-900 mb-1">
+              How do I override an AI recommendation?
+            </h3>
+            <p className="text-xs text-slate-500">
+              After reviewing the AI suggestion, tap "Override Recommendation"
+              and provide your clinical reasoning.
+            </p>
+          </Card>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+```
+```screens/DoctorDecision.tsx
+import React, { useState } from 'react'
+import {
+  Brain,
+  AlertTriangle,
+  Check,
+  ArrowRight,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Activity,
+  FileText,
+  Stethoscope,
+  Wind,
+  ShieldAlert,
+} from 'lucide-react'
+import {
+  Card,
+  Badge,
+  Button,
+  Header,
+  SectionTitle,
+  Input,
+} from '../components/Shared'
+import { ScreenName, Patient } from '../types'
+interface Props {
+  onNavigate: (screen: ScreenName) => void
+  selectedPatient: Patient | null
+}
+// --- PHASE 6: DOCTOR REVIEW & AI ---
+export const PatientSummaryScreen: React.FC<Props> = ({
+  onNavigate,
+  selectedPatient,
+}) => {
+  if (!selectedPatient) return null
+  return (
+    <div className="flex flex-col h-full bg-slate-50">
+      <Header
+        title="Patient Summary"
+        onBack={() => onNavigate('patient_overview')}
+      />
+      <div className="p-4 space-y-4 overflow-y-auto pb-20">
+        <Card className="p-4 bg-white border-l-4 border-l-teal-500">
+          <h2 className="text-lg font-bold text-slate-900">
+            {selectedPatient.name}
+          </h2>
+          <p className="text-sm text-slate-500">
+            {selectedPatient.age}M • {selectedPatient.diagnosis}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <Badge status={selectedPatient.status} />
+            <Badge status="warning" text="COPD GOLD 3" />
+          </div>
+        </Card>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Card className="p-3">
+            <div className="text-xs text-slate-500 mb-1">Latest SpO₂</div>
+            <div className="text-2xl font-bold text-red-600">
+              {selectedPatient.spo2}%
+            </div>
+            <div className="text-xs text-slate-400 mt-1">Target: 88-92%</div>
+          </Card>
+          <Card className="p-3">
+            <div className="text-xs text-slate-500 mb-1">Latest pH</div>
+            <div className="text-2xl font-bold text-amber-600">7.32</div>
+            <div className="text-xs text-slate-400 mt-1">Acidotic</div>
+          </Card>
+        </div>
+
+        <Card className="p-4">
+          <SectionTitle>Clinical Context</SectionTitle>
+          <ul className="space-y-2 text-sm text-slate-700 mt-2">
+            <li className="flex gap-2">
+              <Check size={16} className="text-teal-500" />
+              History of chronic hypercapnia
+            </li>
+            <li className="flex gap-2">
+              <Check size={16} className="text-teal-500" />
+              Increased dyspnea (mMRC 3)
+            </li>
+            <li className="flex gap-2">
+              <Check size={16} className="text-teal-500" />
+              Productive cough with sputum
+            </li>
+          </ul>
+        </Card>
+
+        <Button fullWidth onClick={() => onNavigate('ai_risk')}>
+          Run AI Risk Analysis
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const AIRiskScreen: React.FC<Props> = ({
+  onNavigate,
+  selectedPatient,
+}) => {
+  return (
+    <div className="flex flex-col h-full bg-slate-50">
+      <Header
+        title="AI Risk Stratification"
+        onBack={() => onNavigate('patient_summary')}
+      />
+
+      <div className="p-6 space-y-6 overflow-y-auto pb-20">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 text-center">
+          <div className="inline-flex items-center justify-center p-3 bg-teal-100 text-teal-600 rounded-full mb-4">
+            <Brain size={32} />
+          </div>
+          <h2 className="text-lg font-bold text-slate-900">
+            Analysis Complete
+          </h2>
+          <p className="text-sm text-slate-500 mb-6">
+            Based on latest SpO₂, ABG, and RR trends
+          </p>
+
+          <div className="bg-red-50 border border-red-100 rounded-xl p-4 mb-4">
+            <p className="text-xs font-bold text-red-600 uppercase tracking-wider mb-1">
+              Risk Level
+            </p>
+            <p className="text-3xl font-bold text-red-700">HIGH RISK</p>
+          </div>
+
+          <div className="flex justify-center items-center gap-2 text-sm text-slate-500">
+            <span>AI Confidence:</span>
+            <div className="h-2 w-24 bg-slate-200 rounded-full overflow-hidden">
+              <div className="h-full w-[92%] bg-teal-500"></div>
+            </div>
+            <span className="font-bold text-slate-700">92%</span>
+          </div>
+        </div>
+
+        <SectionTitle>Key Factors</SectionTitle>
+        <div className="space-y-3">
+          <Card className="flex justify-between items-center p-4">
+            <span className="text-slate-600">Acidosis (pH &lt; 7.35)</span>
+            <Badge status="critical" text="Detected" />
+          </Card>
+          <Card className="flex justify-between items-center p-4">
+            <span className="text-slate-600">Hypercapnia Trend</span>
+            <Badge status="warning" text="Worsening" />
+          </Card>
+        </div>
+
+        <Button fullWidth onClick={() => onNavigate('ai_trend')}>
+          View Trend Analysis
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const AITrendAnalysisScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header title="Trend Analysis" onBack={() => onNavigate('ai_risk')} />
+      <div className="p-6 space-y-6 overflow-y-auto pb-20">
+        <div className="text-center py-6">
+          <div className="inline-flex items-center justify-center h-20 w-20 rounded-full bg-amber-100 text-amber-600 mb-4">
+            <TrendingDown size={40} />
+          </div>
+          <h2 className="text-2xl font-bold text-slate-900">Worsening</h2>
+          <p className="text-slate-500 mt-2">
+            Patient condition is deteriorating compared to baseline.
+          </p>
+        </div>
+
+        <Card className="p-4 bg-slate-50 border border-slate-100">
+          <h3 className="font-bold text-slate-900 mb-3">Trend Indicators</h3>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-slate-600">SpO₂ Stability</span>
+              <div className="flex items-center gap-2 text-red-600 font-medium">
+                <TrendingDown size={16} />
+                <span>Unstable</span>
+              </div>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-slate-600">PaCO₂ Retention</span>
+              <div className="flex items-center gap-2 text-amber-600 font-medium">
+                <TrendingUp size={16} />
+                <span>Increasing</span>
+              </div>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-slate-600">pH Balance</span>
+              <div className="flex items-center gap-2 text-red-600 font-medium">
+                <TrendingDown size={16} />
+                <span>Dropping</span>
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        <Button fullWidth onClick={() => onNavigate('hypoxemia_cause')}>
+          Proceed to Decision Support
+        </Button>
+      </div>
+    </div>
+  )
+}
+// --- PHASE 7: DECISION SUPPORT ---
+export const HypoxemiaCauseScreen: React.FC<Props> = ({ onNavigate }) => {
+  const [cause, setCause] = useState<string | null>(null)
+  const causes = [
+    {
+      id: 'aecopd',
+      label: 'AECOPD',
+      desc: 'Acute Exacerbation of COPD',
+    },
+    {
+      id: 'pneumonia',
+      label: 'Pneumonia',
+      desc: 'Infection / Consolidation',
+    },
+    {
+      id: 'edema',
+      label: 'Pulmonary Edema',
+      desc: 'Fluid overload / HF',
+    },
+    {
+      id: 'unknown',
+      label: 'Unknown',
+      desc: 'Requires further investigation',
+    },
+  ]
+  return (
+    <div className="flex flex-col h-full bg-slate-50">
+      <Header
+        title="Cause of Hypoxemia"
+        onBack={() => onNavigate('ai_trend')}
+      />
+      <div className="p-6 space-y-4 overflow-y-auto pb-20">
+        <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 mb-2">
+          <p className="text-sm text-blue-800">
+            Select the primary cause based on clinical assessment, labs, and
+            imaging.
+          </p>
+        </div>
+
+        {causes.map((c) => (
+          <Card
+            key={c.id}
+            onClick={() => setCause(c.id)}
+            active={cause === c.id}
+            className="p-4 cursor-pointer hover:border-teal-300 transition-colors"
+          >
+            <div className="flex justify-between items-center">
+              <div>
+                <h3 className="font-bold text-slate-900">{c.label}</h3>
+                <p className="text-xs text-slate-500">{c.desc}</p>
+              </div>
+              {cause === c.id && <Check size={20} className="text-teal-600" />}
+            </div>
+          </Card>
+        ))}
+
+        <div className="pt-4">
+          <Button
+            fullWidth
+            disabled={!cause}
+            onClick={() => onNavigate('oxygen_req')}
+          >
+            Next: Oxygen Evaluation
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const OxygenRequirementScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="Oxygen Requirement"
+        onBack={() => onNavigate('hypoxemia_cause')}
+      />
+      <div className="p-6 space-y-6 overflow-y-auto pb-20">
+        <SectionTitle>Current Status</SectionTitle>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="bg-red-50 p-4 rounded-xl border border-red-100 text-center">
+            <p className="text-xs text-red-600 uppercase font-bold">SpO₂</p>
+            <p className="text-3xl font-bold text-red-700">86%</p>
+            <p className="text-xs text-red-500">Hypoxemic</p>
+          </div>
+          <div className="bg-amber-50 p-4 rounded-xl border border-amber-100 text-center">
+            <p className="text-xs text-amber-600 uppercase font-bold">
+              Symptoms
+            </p>
+            <p className="text-3xl font-bold text-amber-700">Mod</p>
+            <p className="text-xs text-amber-500">Dyspnea</p>
+          </div>
+        </div>
+
+        <Card className="p-5 border-l-4 border-l-teal-500 bg-teal-50/50">
+          <h3 className="font-bold text-teal-900 mb-2">
+            Oxygen Therapy Indicated
+          </h3>
+          <p className="text-sm text-teal-800">
+            Patient meets criteria for supplemental oxygen therapy due to
+            persistent hypoxemia (SpO₂ &lt; 88%).
+          </p>
+        </Card>
+
+        <Button fullWidth onClick={() => onNavigate('controlled_logic')}>
+          Proceed to Target Logic
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const ControlledOxygenLogicScreen: React.FC<Props> = ({
+  onNavigate,
+}) => {
+  return (
+    <div className="flex flex-col h-full bg-slate-900 text-white">
+      <Header
+        title="Controlled Oxygen Logic"
+        onBack={() => onNavigate('oxygen_req')}
+      />
+      <div className="p-6 flex-1 flex flex-col justify-center items-center text-center">
+        <div className="mb-6 relative">
+          <div className="absolute inset-0 bg-teal-500 blur-2xl opacity-20 rounded-full"></div>
+          <Activity size={80} className="text-teal-400 relative z-10" />
+        </div>
+
+        <h2 className="text-2xl font-bold mb-2">Target SpO₂ Range</h2>
+        <div className="text-5xl font-bold text-teal-400 mb-4 tracking-tight">
+          88 - 92%
+        </div>
+
+        <p className="text-slate-400 max-w-xs mx-auto mb-8 leading-relaxed">
+          For COPD patients with risk of hypercapnia, controlled oxygen is
+          critical to prevent suppression of respiratory drive.
+        </p>
+
+        <Card className="bg-slate-800 border-slate-700 p-4 w-full text-left mb-8">
+          <h3 className="font-bold text-white mb-2 flex items-center gap-2">
+            <AlertTriangle size={16} className="text-amber-400" />
+            Avoid Over-Oxygenation
+          </h3>
+          <p className="text-sm text-slate-400">
+            SpO₂ &gt; 92% may increase PaCO₂ and lead to acidosis in this
+            patient.
+          </p>
+        </Card>
+
+        <Button fullWidth onClick={() => onNavigate('device_rec')}>
+          Select Device
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const OxygenDeviceRecommendationScreen: React.FC<Props> = ({
+  onNavigate,
+}) => {
+  const [selectedDevice, setSelectedDevice] = useState<string | null>(null)
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="Device Selection"
+        onBack={() => onNavigate('controlled_logic')}
+      />
+      <div className="p-6 space-y-4 overflow-y-auto pb-20">
+        <div className="flex items-center gap-2 mb-2">
+          <Brain size={18} className="text-teal-600" />
+          <span className="text-sm font-bold text-teal-600 uppercase">
+            AI Recommended
+          </span>
+        </div>
+
+        <Card
+          onClick={() => setSelectedDevice('venturi')}
+          active={selectedDevice === 'venturi'}
+          className="p-5 cursor-pointer border-2 hover:border-teal-500"
+        >
+          <div className="flex justify-between items-start mb-2">
+            <h3 className="font-bold text-lg text-slate-900">Venturi Mask</h3>
+            <Badge status="success" text="Recommended" />
+          </div>
+          <p className="text-sm text-slate-500 mb-3">
+            Precise FiO₂ delivery. Best for patients with hypercapnia risk.
+          </p>
+          <div className="flex gap-2">
+            <span className="text-xs bg-slate-100 px-2 py-1 rounded text-slate-600">
+              24%
+            </span>
+            <span className="text-xs bg-slate-100 px-2 py-1 rounded text-slate-600">
+              28%
+            </span>
+            <span className="text-xs bg-slate-100 px-2 py-1 rounded text-slate-600">
+              35%
+            </span>
+          </div>
+        </Card>
+
+        <Card
+          onClick={() => setSelectedDevice('nasal')}
+          active={selectedDevice === 'nasal'}
+          className="p-5 cursor-pointer border-2 hover:border-teal-500"
+        >
+          <div className="flex justify-between items-start mb-2">
+            <h3 className="font-bold text-lg text-slate-900">Nasal Cannula</h3>
+          </div>
+          <p className="text-sm text-slate-500 mb-3">
+            Variable performance. Suitable for stable patients requiring low
+            flow.
+          </p>
+          <div className="flex gap-2">
+            <span className="text-xs bg-slate-100 px-2 py-1 rounded text-slate-600">
+              1-2 L/min
+            </span>
+          </div>
+        </Card>
+
+        <div className="pt-4">
+          <Button
+            fullWidth
+            disabled={!selectedDevice}
+            onClick={() => onNavigate('doctor_override')}
+          >
+            Next: Review Recommendation
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const DoctorOverrideScreen: React.FC<Props> = ({ onNavigate }) => {
+  const [decision, setDecision] = useState<'accept' | 'override' | null>(null)
+  const [reason, setReason] = useState('')
+  const handleProceed = () => {
+    if (decision === 'accept') {
+      onNavigate('therapy_rec')
+    } else if (decision === 'override' && reason.trim()) {
+      // In a real app, we would save the override reason here
+      onNavigate('therapy_rec')
+    }
+  }
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="Review Recommendation"
+        onBack={() => onNavigate('device_rec')}
+      />
+      <div className="p-6 space-y-6 overflow-y-auto pb-20">
+        <div className="bg-teal-50 border border-teal-100 rounded-xl p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <Brain size={18} className="text-teal-600" />
+            <h3 className="font-bold text-teal-900">AI Recommendation</h3>
+          </div>
+          <p className="text-lg font-bold text-slate-900 mb-1">
+            Venturi Mask (28%)
+          </p>
+          <p className="text-sm text-slate-600">
+            Based on high risk of hypercapnia and current SpO₂ levels.
+          </p>
+        </div>
+
+        <SectionTitle>Clinical Decision</SectionTitle>
+
+        <Card
+          onClick={() => setDecision('accept')}
+          active={decision === 'accept'}
+          className="p-4 cursor-pointer flex items-center gap-3"
+        >
+          <div
+            className={`h-6 w-6 rounded-full border-2 flex items-center justify-center ${decision === 'accept' ? 'border-teal-600 bg-teal-600 text-white' : 'border-slate-300'}`}
+          >
+            {decision === 'accept' && <Check size={14} />}
+          </div>
+          <span className="font-medium text-slate-900">
+            Accept Recommendation
+          </span>
+        </Card>
+
+        <Card
+          onClick={() => setDecision('override')}
+          active={decision === 'override'}
+          className="p-4 cursor-pointer flex flex-col gap-3"
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className={`h-6 w-6 rounded-full border-2 flex items-center justify-center ${decision === 'override' ? 'border-teal-600 bg-teal-600 text-white' : 'border-slate-300'}`}
+            >
+              {decision === 'override' && <Check size={14} />}
+            </div>
+            <span className="font-medium text-slate-900">
+              Override Recommendation
+            </span>
+          </div>
+
+          {decision === 'override' && (
+            <div className="pl-9 animate-in fade-in slide-in-from-top-2">
+              <p className="text-xs text-slate-500 mb-2">
+                Please provide a clinical reason for overriding the AI
+                suggestion (Required):
+              </p>
+              <textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="e.g. Patient intolerant to mask..."
+                className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500 min-h-[80px]"
+              />
+            </div>
+          )}
+        </Card>
+
+        <div className="pt-4">
+          <Button
+            fullWidth
+            disabled={!decision || (decision === 'override' && !reason.trim())}
+            onClick={handleProceed}
+          >
+            Confirm Decision
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+// --- PHASE 8: CORE THERAPY ---
+export const TherapyRecScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-slate-50">
+      <Header
+        title="Therapy Recommendation"
+        onBack={() => onNavigate('doctor_override')}
+      />
+
+      <div className="p-6 space-y-6 overflow-y-auto pb-24">
+        <div className="bg-gradient-to-br from-teal-600 to-teal-800 rounded-2xl p-6 text-white shadow-xl">
+          <div className="flex items-center gap-2 mb-4 opacity-90">
+            <Brain size={20} />
+            <span className="text-sm font-semibold uppercase tracking-wide">
+              Prescribed Therapy
+            </span>
+          </div>
+
+          <h2 className="text-2xl font-bold mb-1">Venturi Mask</h2>
+          <p className="text-teal-100 text-lg mb-6">28% FiO₂ @ 4 L/min</p>
+
+          <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/10">
+            <div className="flex justify-between mb-2">
+              <span className="text-sm text-teal-100">Target SpO₂</span>
+              <span className="font-bold">88-92%</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm text-teal-100">Next ABG</span>
+              <span className="font-bold">30 mins</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-amber-50 border border-amber-100 rounded-xl p-4">
+          <h3 className="font-bold text-amber-800 mb-2 flex items-center gap-2">
+            <AlertTriangle size={18} />
+            Clinical Rationale
+          </h3>
+          <p className="text-sm text-amber-900 leading-relaxed">
+            Patient shows signs of Type II respiratory failure with mild
+            acidosis. Controlled oxygen therapy is required to prevent worsening
+            hypercapnia.
+          </p>
+        </div>
+
+        <div className="space-y-3 pt-4">
+          <Button
+            fullWidth
+            icon={<Check size={20} />}
+            onClick={() => onNavigate('reassessment_timing')}
+          >
+            Accept & Schedule Reassessment
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const OxygenWeaningScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="Weaning Protocol"
+        onBack={() => onNavigate('doctor_home')}
+      />
+      <div className="p-6 space-y-6 overflow-y-auto pb-20">
+        <SectionTitle>Weaning Criteria</SectionTitle>
+        <div className="space-y-2">
+          {[
+            'SpO₂ > 92% on current setting',
+            'Patient clinically stable',
+            'No respiratory distress',
+            'pH > 7.35',
+          ].map((c, i) => (
+            <div key={i} className="flex gap-3 items-center">
+              <div className="h-5 w-5 rounded-full border-2 border-teal-500 flex items-center justify-center">
+                <Check size={12} className="text-teal-500" />
+              </div>
+              <span className="text-slate-700 text-sm">{c}</span>
+            </div>
+          ))}
+        </div>
+
+        <SectionTitle>Step-Down Ladder</SectionTitle>
+        <div className="relative pl-4 space-y-6 border-l-2 border-slate-200 ml-2">
+          <div className="relative">
+            <div className="absolute -left-[21px] top-1 h-4 w-4 rounded-full bg-slate-300"></div>
+            <h4 className="font-bold text-slate-400">Venturi 35%</h4>
+          </div>
+          <div className="relative">
+            <div className="absolute -left-[21px] top-1 h-4 w-4 rounded-full bg-teal-600 ring-4 ring-teal-100"></div>
+            <h4 className="font-bold text-teal-700">Venturi 28%</h4>
+            <p className="text-xs text-teal-600 font-medium">Current Step</p>
+          </div>
+          <div className="relative">
+            <div className="absolute -left-[21px] top-1 h-4 w-4 rounded-full bg-slate-300"></div>
+            <h4 className="font-bold text-slate-900">Venturi 24%</h4>
+          </div>
+          <div className="relative">
+            <div className="absolute -left-[21px] top-1 h-4 w-4 rounded-full bg-slate-300"></div>
+            <h4 className="font-bold text-slate-900">Nasal Cannula</h4>
+          </div>
+          <div className="relative">
+            <div className="absolute -left-[21px] top-1 h-4 w-4 rounded-full bg-slate-300"></div>
+            <h4 className="font-bold text-slate-900">Room Air</h4>
+          </div>
+        </div>
+
+        <Button fullWidth onClick={() => onNavigate('trend_decision')}>
+          View Decision Summary
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const TrendDecisionSummaryScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-slate-50">
+      <Header
+        title="Decision Summary"
+        onBack={() => onNavigate('oxygen_weaning')}
+      />
+      <div className="p-6 space-y-6 overflow-y-auto pb-20">
+        <div className="bg-white p-6 rounded-2xl shadow-sm text-center">
+          <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-amber-100 text-amber-600 mb-3">
+            <Minus size={32} />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900">Stable</h2>
+          <p className="text-slate-500 text-sm">
+            No significant change in last 4 hours.
+          </p>
+        </div>
+
+        <SectionTitle>Recommended Action</SectionTitle>
+        <div className="space-y-3">
+          <Button
+            fullWidth
+            variant="primary"
+            onClick={() => onNavigate('doctor_home')}
+          >
+            Continue Current Therapy
+          </Button>
+          <Button
+            fullWidth
+            variant="secondary"
+            onClick={() => onNavigate('reassessment_timing')}
+          >
+            Schedule Reassessment
+          </Button>
+          <Button
+            fullWidth
+            variant="danger"
+            onClick={() => onNavigate('escalation_criteria')}
+          >
+            Escalate Care
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+```
+```screens/Onboarding.tsx
+import React, { useEffect, useState } from 'react'
+import {
+  Activity,
+  Shield,
+  Stethoscope,
+  User,
+  ArrowRight,
+  CheckCircle2,
+  FileText,
+  AlertTriangle,
+  Check,
+  Mail,
+} from 'lucide-react'
+import { Button, Input, Card, Header } from '../components/Shared'
+import { ScreenName, UserRole } from '../types'
+interface Props {
+  onNavigate: (screen: ScreenName) => void
+  onSetRole: (role: UserRole) => void
+}
+// --- PHASE 1: ENTRY ---
+export const SplashScreen: React.FC<{
+  onComplete: () => void
+}> = ({ onComplete }) => {
+  useEffect(() => {
+    const timer = setTimeout(onComplete, 2500)
+    return () => clearTimeout(timer)
+  }, [onComplete])
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center bg-teal-600 text-white">
+      <div className="relative mb-6">
+        <div className="absolute inset-0 animate-ping rounded-full bg-white/30"></div>
+        <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-white text-teal-600 shadow-xl">
+          <Activity size={48} strokeWidth={2.5} />
+        </div>
+      </div>
+      <h1 className="text-3xl font-bold tracking-tight">COPD CDSS</h1>
+      <p className="mt-2 text-teal-100">AI-Assisted Oxygen Therapy</p>
+      <div className="absolute bottom-10">
+        <div className="h-1 w-8 animate-pulse rounded-full bg-white/50"></div>
+      </div>
+    </div>
+  )
+}
+export const WelcomeScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex h-full flex-col bg-white p-6">
+      <div className="flex-1 flex flex-col justify-center items-center text-center">
+        <div className="mb-8 rounded-3xl bg-teal-50 p-8">
+          <Stethoscope size={64} className="text-teal-600" />
+        </div>
+        <h1 className="text-2xl font-bold text-slate-900 mb-3">
+          Clinical Decision Support
+        </h1>
+        <p className="text-slate-500 leading-relaxed">
+          Advanced AI assistance for oxygen therapy management in COPD patients.
+          Improving outcomes through data-driven precision.
+        </p>
+      </div>
+      <div className="space-y-3">
+        <Button fullWidth onClick={() => onNavigate('role_selection')}>
+          Get Started
+        </Button>
+        <Button
+          fullWidth
+          variant="ghost"
+          onClick={() => onNavigate('learn_more')}
+        >
+          Learn More
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const LearnMoreScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex h-full flex-col bg-white">
+      <Header title="About CDSS" onBack={() => onNavigate('welcome')} />
+      <div className="p-6 space-y-6 overflow-y-auto">
+        <section>
+          <h2 className="text-lg font-bold text-slate-900 mb-2">
+            What is this?
+          </h2>
+          <p className="text-slate-600">
+            A clinical decision support system designed to assist healthcare
+            professionals in titrating oxygen therapy for COPD patients.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-bold text-slate-900 mb-2">
+            How AI Helps
+          </h2>
+          <ul className="space-y-3">
+            {[
+              'Analyzes SpO₂ and ABG trends',
+              'Stratifies patient risk levels',
+              'Suggests oxygen device settings',
+              'Monitors weaning criteria',
+            ].map((item, i) => (
+              <li key={i} className="flex gap-3">
+                <CheckCircle2 size={20} className="text-teal-500 shrink-0" />
+                <span className="text-slate-600">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div className="rounded-xl bg-amber-50 p-4 border border-amber-100">
+          <div className="flex gap-2 text-amber-700 font-semibold mb-1">
+            <Shield size={18} />
+            <span>Disclaimer</span>
+          </div>
+          <p className="text-sm text-amber-800">
+            This tool provides recommendations only. The final clinical decision
+            always rests with the treating physician.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const RoleSelectionScreen: React.FC<Props> = ({
+  onNavigate,
+  onSetRole,
+}) => {
+  const selectRole = (role: UserRole) => {
+    onSetRole(role)
+    if (role === 'doctor') onNavigate('doctor_login')
+    else onNavigate('staff_login')
+  }
+  return (
+    <div className="flex h-full flex-col bg-slate-50 p-6">
+      <div className="mt-10 mb-8">
+        <h1 className="text-2xl font-bold text-slate-900">Select your role</h1>
+        <p className="text-slate-500">Choose your access level to proceed</p>
+      </div>
+
+      <div className="space-y-4">
+        <Card
+          onClick={() => selectRole('doctor')}
+          className="flex items-center gap-4 p-6 hover:border-teal-500 transition-colors"
+        >
+          <div className="h-12 w-12 rounded-full bg-teal-100 flex items-center justify-center text-teal-600">
+            <Stethoscope size={24} />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-bold text-slate-900">Doctor</h3>
+            <p className="text-sm text-slate-500">
+              Full clinical decision support & approval authority
+            </p>
+          </div>
+          <ArrowRight size={20} className="text-slate-300" />
+        </Card>
+
+        <Card
+          onClick={() => selectRole('staff')}
+          className="flex items-center gap-4 p-6 hover:border-blue-500 transition-colors"
+        >
+          <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+            <User size={24} />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-bold text-slate-900">Clinical Staff</h3>
+            <p className="text-sm text-slate-500">
+              Patient monitoring & data entry (Nurse/RT)
+            </p>
+          </div>
+          <ArrowRight size={20} className="text-slate-300" />
+        </Card>
+      </div>
+    </div>
+  )
+}
+// --- PHASE 2: AUTHENTICATION ---
+export const LoginScreen: React.FC<{
+  role: UserRole
+  onNavigate: (s: ScreenName) => void
+}> = ({ role, onNavigate }) => {
+  const isDoctor = role === 'doctor'
+  return (
+    <div className="flex h-full flex-col bg-white p-6">
+      <Header
+        title={isDoctor ? 'Doctor Login' : 'Staff Login'}
+        onBack={() => onNavigate('role_selection')}
+      />
+
+      <div className="mt-6 space-y-6">
+        <div className="space-y-4">
+          <Input
+            label={isDoctor ? 'Medical ID / Email' : 'Employee ID'}
+            placeholder="Enter ID"
+          />
+          <Input label="Password" type="password" placeholder="••••••••" />
+          <div className="flex justify-end">
+            <button
+              onClick={() =>
+                onNavigate(
+                  isDoctor ? 'doctor_forgot_password' : 'staff_forgot_password',
+                )
+              }
+              className="text-sm font-medium text-teal-600 hover:text-teal-700"
+            >
+              Forgot Password?
+            </button>
+          </div>
+        </div>
+
+        <Button
+          fullWidth
+          onClick={() => onNavigate(isDoctor ? 'doctor_otp' : 'staff_otp')}
+        >
+          Login
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const ForgotPasswordScreen: React.FC<{
+  role: UserRole
+  onNavigate: (s: ScreenName) => void
+}> = ({ role, onNavigate }) => {
+  const isDoctor = role === 'doctor'
+  const [sent, setSent] = useState(false)
+  if (sent) {
+    return (
+      <div className="flex h-full flex-col bg-white p-6">
+        <div className="flex-1 flex flex-col items-center justify-center text-center">
+          <div className="h-20 w-20 rounded-full bg-teal-50 flex items-center justify-center text-teal-600 mb-6">
+            <Mail size={32} />
+          </div>
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">
+            Check your email
+          </h2>
+          <p className="text-slate-500 mb-8">
+            We've sent a password reset link to your registered email address.
+          </p>
+          <Button
+            fullWidth
+            onClick={() =>
+              onNavigate(isDoctor ? 'doctor_login' : 'staff_login')
+            }
+          >
+            Back to Login
+          </Button>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className="flex h-full flex-col bg-white p-6">
+      <Header
+        title="Reset Password"
+        onBack={() => onNavigate(isDoctor ? 'doctor_login' : 'staff_login')}
+      />
+
+      <div className="mt-6 space-y-6">
+        <p className="text-slate-600">
+          Enter your registered email address or ID. We'll send you a link to
+          reset your password.
+        </p>
+
+        <Input
+          label="Email Address / ID"
+          placeholder="e.g. doctor@hospital.com"
+          icon={<Mail size={18} />}
+        />
+
+        <Button fullWidth onClick={() => setSent(true)}>
+          Send Reset Link
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const OTPScreen: React.FC<{
+  role: UserRole
+  onNavigate: (s: ScreenName) => void
+}> = ({ role, onNavigate }) => {
+  const isDoctor = role === 'doctor'
+  return (
+    <div className="flex h-full flex-col bg-white p-6">
+      <Header
+        title="Verification"
+        onBack={() => onNavigate(isDoctor ? 'doctor_login' : 'staff_login')}
+      />
+
+      <div className="mt-8 text-center">
+        <p className="text-slate-600 mb-6">
+          Enter the 6-digit code sent to your registered device.
+        </p>
+        <div className="flex justify-center gap-2 mb-8">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div
+              key={i}
+              className="h-12 w-10 rounded-lg border-2 border-slate-200 flex items-center justify-center text-xl font-bold"
+            >
+              {i === 1 ? '5' : ''}
+            </div>
+          ))}
+        </div>
+        <Button
+          fullWidth
+          onClick={() =>
+            onNavigate(isDoctor ? 'doctor_terms' : 'staff_disclaimer')
+          }
+        >
+          Verify
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const TermsScreen: React.FC<{
+  role: UserRole
+  onNavigate: (s: ScreenName) => void
+}> = ({ role, onNavigate }) => {
+  const isDoctor = role === 'doctor'
+  const [checked, setChecked] = useState(false)
+  return (
+    <div className="flex h-full flex-col bg-white">
+      <Header
+        title="Terms & Disclaimer"
+        onBack={() => onNavigate(isDoctor ? 'doctor_otp' : 'staff_otp')}
+      />
+
+      <div className="flex-1 p-6 overflow-y-auto">
+        <div className="prose prose-sm prose-slate">
+          <h3 className="font-bold text-slate-900">
+            Clinical Decision Support System
+          </h3>
+          <p>
+            This application uses Artificial Intelligence to assist in the
+            management of COPD patients. By proceeding, you acknowledge the
+            following:
+          </p>
+
+          <div className="my-4 rounded-lg bg-red-50 p-4 border border-red-100">
+            <h4 className="font-bold text-red-800 flex items-center gap-2">
+              <AlertTriangle size={16} />
+              CRITICAL WARNING
+            </h4>
+            <ul className="list-disc pl-5 mt-2 text-red-700 space-y-1">
+              <li>AI suggestions are for support ONLY.</li>
+              <li>
+                You must verify all recommendations against clinical judgment.
+              </li>
+              <li>
+                {isDoctor
+                  ? 'You retain full responsibility for all treatment decisions.'
+                  : 'You are authorized for data entry only, not treatment prescription.'}
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-8 flex items-start gap-3">
+          <div
+            className={`mt-1 h-5 w-5 rounded border flex items-center justify-center cursor-pointer ${checked ? 'bg-teal-600 border-teal-600 text-white' : 'border-slate-300'}`}
+            onClick={() => setChecked(!checked)}
+          >
+            {checked && <Check size={14} />}
+          </div>
+          <p
+            className="text-sm text-slate-600"
+            onClick={() => setChecked(!checked)}
+          >
+            I have read and understood the clinical disclaimer and terms of use.
+          </p>
+        </div>
+      </div>
+
+      <div className="p-6 border-t border-slate-100">
+        <Button
+          fullWidth
+          disabled={!checked}
+          onClick={() => onNavigate(isDoctor ? 'doctor_home' : 'staff_home')}
+        >
+          Accept & Continue
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+```
+```screens/PatientView.tsx
+import React, { useState } from 'react'
+import {
+  Search,
+  Filter,
+  ChevronRight,
+  Activity,
+  Wind,
+  Droplet,
+  TrendingUp,
+  Clock,
+} from 'lucide-react'
+import {
+  Card,
+  Badge,
+  Button,
+  Header,
+  ProgressRing,
+  SectionTitle,
+} from '../components/Shared'
+import { ScreenName, Patient, UserRole } from '../types'
+import { MOCK_PATIENTS } from '../data'
+interface Props {
+  onNavigate: (screen: ScreenName) => void
+  onSelectPatient: (patient: Patient) => void
+  selectedPatient: Patient | null
+  userRole: UserRole
+}
+// --- PHASE 4: PATIENTS TAB ---
+export const PatientListScreen: React.FC<Props> = ({
+  onNavigate,
+  onSelectPatient,
+}) => {
+  const [filter, setFilter] = useState<
+    'all' | 'critical' | 'pending' | 'stable'
+  >('all')
+  const filtered =
+    filter === 'all'
+      ? MOCK_PATIENTS
+      : filter === 'pending'
+        ? MOCK_PATIENTS.filter((p) => p.status === 'warning')
+        : MOCK_PATIENTS.filter((p) => p.status === filter)
+  return (
+    <div className="flex flex-col h-full pb-20 bg-slate-50">
+      <Header
+        title="Patients"
+        rightAction={<Search className="text-slate-600" />}
+      />
+
+      <div className="px-4 py-3">
+        <div className="flex gap-2 mb-4">
+          {['all', 'critical', 'pending', 'stable'].map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f as any)}
+              className={`flex-1 py-2 rounded-lg text-xs font-semibold capitalize transition-colors ${filter === f ? 'bg-teal-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200'}`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
+        <div className="space-y-3 overflow-y-auto">
+          {filtered.map((patient) => (
+            <Card
+              key={patient.id}
+              onClick={() => {
+                onSelectPatient(patient)
+                onNavigate('patient_overview')
+              }}
+              className="flex flex-col gap-3 p-4"
+            >
+              <div className="flex justify-between items-start">
+                <div>
+                  <h3 className="font-bold text-slate-900">{patient.name}</h3>
+                  <p className="text-xs text-slate-500">
+                    ID: {patient.id} • {patient.age}y/{patient.gender}
+                  </p>
+                </div>
+                <Badge
+                  status={
+                    patient.status === 'warning' ? 'warning' : patient.status
+                  }
+                  text={patient.status === 'warning' ? 'Pending' : undefined}
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 py-2 border-t border-slate-100 mt-1">
+                <div className="text-center">
+                  <div className="text-[10px] text-slate-400 uppercase">
+                    SpO₂
+                  </div>
+                  <div
+                    className={`font-bold ${patient.spo2 < 88 ? 'text-red-600' : 'text-slate-900'}`}
+                  >
+                    {patient.spo2}%
+                  </div>
+                </div>
+                <div className="text-center border-l border-slate-100">
+                  <div className="text-[10px] text-slate-400 uppercase">
+                    Ward
+                  </div>
+                  <div className="font-medium text-slate-900 text-sm">
+                    {patient.ward}
+                  </div>
+                </div>
+                <div className="text-center border-l border-slate-100">
+                  <div className="text-[10px] text-slate-400 uppercase">
+                    Bed
+                  </div>
+                  <div className="font-medium text-slate-900 text-sm">
+                    {patient.bed}
+                  </div>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+export const PatientOverviewScreen: React.FC<Props> = ({
+  onNavigate,
+  selectedPatient,
+  userRole,
+}) => {
+  if (!selectedPatient) return null
+  return (
+    <div className="flex flex-col h-full bg-slate-50">
+      <Header
+        title="Patient Details"
+        onBack={() => onNavigate('patient_list')}
+      />
+
+      <div className="flex-1 overflow-y-auto p-4 pb-24">
+        {/* Patient Header Card */}
+        <Card className="p-5 mb-4 bg-white border-teal-100">
+          <div className="flex justify-between items-start mb-4">
+            <div>
+              <h1 className="text-xl font-bold text-slate-900">
+                {selectedPatient.name}
+              </h1>
+              <p className="text-sm text-slate-500">
+                {selectedPatient.age} yrs • {selectedPatient.gender} •{' '}
+                {selectedPatient.bed}
+              </p>
+            </div>
+            <Badge status={selectedPatient.status} />
+          </div>
+          <div className="text-sm text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-100">
+            <span className="font-semibold">Diagnosis:</span>{' '}
+            {selectedPatient.diagnosis}
+          </div>
+        </Card>
+
+        {/* Vitals Grid */}
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <Card
+            onClick={() => onNavigate('patient_oxygen')}
+            className="p-4 flex flex-col items-center justify-center min-h-[140px]"
+          >
+            <ProgressRing value={selectedPatient.spo2} size={80} stroke={6} />
+            <p className="text-xs text-slate-500 mt-2">
+              Target: {selectedPatient.targetSpo2}
+            </p>
+          </Card>
+
+          <div className="space-y-3">
+            <Card className="p-3 flex items-center gap-3">
+              <div className="bg-blue-100 p-2 rounded-lg text-blue-600">
+                <Wind size={18} />
+              </div>
+              <div>
+                <div className="text-xs text-slate-400">RR</div>
+                <div className="font-bold text-slate-900">
+                  24 <span className="text-[10px] font-normal">bpm</span>
+                </div>
+              </div>
+            </Card>
+            <Card className="p-3 flex items-center gap-3">
+              <div className="bg-red-100 p-2 rounded-lg text-red-600">
+                <Activity size={18} />
+              </div>
+              <div>
+                <div className="text-xs text-slate-400">HR</div>
+                <div className="font-bold text-slate-900">
+                  98 <span className="text-[10px] font-normal">bpm</span>
+                </div>
+              </div>
+            </Card>
+            <Card
+              onClick={() => onNavigate('patient_abg')}
+              className="p-3 flex items-center gap-3 border-teal-200 ring-1 ring-teal-100"
+            >
+              <div className="bg-teal-100 p-2 rounded-lg text-teal-600">
+                <Droplet size={18} />
+              </div>
+              <div>
+                <div className="text-xs text-slate-400">ABG</div>
+                <div className="font-bold text-teal-700 text-xs">
+                  View Trends
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        {userRole === 'doctor' ? (
+          <div className="space-y-3">
+            <Button
+              fullWidth
+              icon={<Activity size={18} />}
+              onClick={() => onNavigate('patient_summary')}
+            >
+              Review & AI Analysis
+            </Button>
+            <Button
+              fullWidth
+              variant="secondary"
+              icon={<TrendingUp size={18} />}
+              onClick={() => onNavigate('therapy_rec')}
+            >
+              Therapy Recommendations
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <Button
+              fullWidth
+              icon={<Activity size={18} />}
+              onClick={() => onNavigate('vitals')}
+            >
+              Enter New Vitals
+            </Button>
+            <Button
+              fullWidth
+              variant="outline"
+              icon={<Droplet size={18} />}
+              onClick={() => onNavigate('initial_abg')}
+            >
+              Record ABG
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+export const PatientOxygenScreen: React.FC<Props> = ({
+  onNavigate,
+  selectedPatient,
+}) => {
+  if (!selectedPatient) return null
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="Oxygen Status"
+        onBack={() => onNavigate('patient_overview')}
+      />
+
+      <div className="flex-1 flex flex-col items-center p-8">
+        <div className="mb-8 mt-4">
+          <ProgressRing value={selectedPatient.spo2} size={200} stroke={16} />
+        </div>
+
+        <div className="w-full grid grid-cols-2 gap-4 mb-8">
+          <div className="bg-slate-50 p-4 rounded-2xl text-center border border-slate-100">
+            <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">
+              Target Range
+            </p>
+            <p className="text-xl font-bold text-slate-900">
+              {selectedPatient.targetSpo2}
+            </p>
+          </div>
+          <div className="bg-slate-50 p-4 rounded-2xl text-center border border-slate-100">
+            <p className="text-xs text-slate-500 uppercase tracking-wide mb-1">
+              Current Device
+            </p>
+            <p className="text-xl font-bold text-slate-900">Venturi 28%</p>
+          </div>
+        </div>
+
+        <div className="w-full bg-blue-50 p-4 rounded-xl border border-blue-100">
+          <h3 className="font-bold text-blue-800 mb-2">Observation</h3>
+          <p className="text-sm text-blue-700">
+            Patient is currently below target range. Consider increasing FiO₂ or
+            checking device fit.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const PatientABGTrendScreen: React.FC<Props> = ({
+  onNavigate,
+  selectedPatient,
+}) => {
+  if (!selectedPatient) return null
+  // Mock data for the chart
+  const data = [
+    {
+      time: '08:00',
+      pao2: 60,
+      paco2: 55,
+      ph: 7.32,
+    },
+    {
+      time: '10:00',
+      pao2: 62,
+      paco2: 52,
+      ph: 7.34,
+    },
+    {
+      time: '12:00',
+      pao2: 65,
+      paco2: 48,
+      ph: 7.36,
+    },
+    {
+      time: '14:00',
+      pao2: 68,
+      paco2: 46,
+      ph: 7.38,
+    },
+    {
+      time: '16:00',
+      pao2: 72,
+      paco2: 44,
+      ph: 7.4,
+    },
+  ]
+  // Simple scaling for SVG
+  const width = 300
+  const height = 150
+  const padding = 20
+  const getX = (index: number) =>
+    padding + (index / (data.length - 1)) * (width - 2 * padding)
+  const getY = (value: number, min: number, max: number) =>
+    height - padding - ((value - min) / (max - min)) * (height - 2 * padding)
+  const createPath = (key: 'pao2' | 'paco2' | 'ph', min: number, max: number) =>
+    data
+      .map(
+        (d, i) => `${i === 0 ? 'M' : 'L'} ${getX(i)} ${getY(d[key], min, max)}`,
+      )
+      .join(' ')
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="ABG Trends"
+        onBack={() => onNavigate('patient_overview')}
+      />
+
+      <div className="flex-1 overflow-y-auto p-6 pb-24">
+        <div className="mb-6">
+          <h2 className="text-lg font-bold text-slate-900 mb-1">
+            Gas Exchange Trends
+          </h2>
+          <p className="text-sm text-slate-500">Last 5 readings (8 hours)</p>
+        </div>
+
+        {/* PaO2 Chart */}
+        <Card className="p-4 mb-4">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="font-semibold text-blue-600">PaO₂ (mmHg)</h3>
+            <span className="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded-full">
+              Target: &gt;60
+            </span>
+          </div>
+          <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
+            {/* Grid lines */}
+            <line
+              x1={padding}
+              y1={height - padding}
+              x2={width - padding}
+              y2={height - padding}
+              stroke="#e2e8f0"
+              strokeWidth="1"
+            />
+            <line
+              x1={padding}
+              y1={padding}
+              x2={padding}
+              y2={height - padding}
+              stroke="#e2e8f0"
+              strokeWidth="1"
+            />
+            {/* Path */}
+            <path
+              d={createPath('pao2', 50, 80)}
+              fill="none"
+              stroke="#3b82f6"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/* Points */}
+            {data.map((d, i) => (
+              <circle
+                key={i}
+                cx={getX(i)}
+                cy={getY(d.pao2, 50, 80)}
+                r="4"
+                fill="white"
+                stroke="#3b82f6"
+                strokeWidth="2"
+              />
+            ))}
+          </svg>
+          <div className="flex justify-between mt-2 px-2">
+            {data.map((d, i) => (
+              <span key={i} className="text-[10px] text-slate-400">
+                {d.time}
+              </span>
+            ))}
+          </div>
+        </Card>
+
+        {/* PaCO2 Chart */}
+        <Card className="p-4 mb-4">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="font-semibold text-amber-600">PaCO₂ (mmHg)</h3>
+            <span className="text-xs bg-amber-50 text-amber-600 px-2 py-1 rounded-full">
+              Target: 35-45
+            </span>
+          </div>
+          <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
+            <line
+              x1={padding}
+              y1={height - padding}
+              x2={width - padding}
+              y2={height - padding}
+              stroke="#e2e8f0"
+              strokeWidth="1"
+            />
+            <line
+              x1={padding}
+              y1={padding}
+              x2={padding}
+              y2={height - padding}
+              stroke="#e2e8f0"
+              strokeWidth="1"
+            />
+            <path
+              d={createPath('paco2', 30, 60)}
+              fill="none"
+              stroke="#f59e0b"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {data.map((d, i) => (
+              <circle
+                key={i}
+                cx={getX(i)}
+                cy={getY(d.paco2, 30, 60)}
+                r="4"
+                fill="white"
+                stroke="#f59e0b"
+                strokeWidth="2"
+              />
+            ))}
+          </svg>
+          <div className="flex justify-between mt-2 px-2">
+            {data.map((d, i) => (
+              <span key={i} className="text-[10px] text-slate-400">
+                {d.time}
+              </span>
+            ))}
+          </div>
+        </Card>
+
+        {/* pH Chart */}
+        <Card className="p-4">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="font-semibold text-teal-600">pH</h3>
+            <span className="text-xs bg-teal-50 text-teal-600 px-2 py-1 rounded-full">
+              Target: 7.35-7.45
+            </span>
+          </div>
+          <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
+            <line
+              x1={padding}
+              y1={height - padding}
+              x2={width - padding}
+              y2={height - padding}
+              stroke="#e2e8f0"
+              strokeWidth="1"
+            />
+            <line
+              x1={padding}
+              y1={padding}
+              x2={padding}
+              y2={height - padding}
+              stroke="#e2e8f0"
+              strokeWidth="1"
+            />
+            <path
+              d={createPath('ph', 7.25, 7.5)}
+              fill="none"
+              stroke="#0d9488"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {data.map((d, i) => (
+              <circle
+                key={i}
+                cx={getX(i)}
+                cy={getY(d.ph, 7.25, 7.5)}
+                r="4"
+                fill="white"
+                stroke="#0d9488"
+                strokeWidth="2"
+              />
+            ))}
+          </svg>
+          <div className="flex justify-between mt-2 px-2">
+            {data.map((d, i) => (
+              <span key={i} className="text-[10px] text-slate-400">
+                {d.time}
+              </span>
+            ))}
+          </div>
+        </Card>
+      </div>
+    </div>
+  )
+}
+
+```
+```screens/Reassessment.tsx
+import React, { useState } from 'react'
+import {
+  Clock,
+  Bell,
+  CheckSquare,
+  AlertTriangle,
+  ArrowUp,
+  Activity,
+  FileText,
+  Check,
+} from 'lucide-react'
+import {
+  Button,
+  Card,
+  Header,
+  SectionTitle,
+  Badge,
+  Input,
+} from '../components/Shared'
+import { ScreenName } from '../types'
+interface Props {
+  onNavigate: (screen: ScreenName) => void
+}
+// --- PHASE 9: REASSESSMENT & ESCALATION ---
+export const ReassessmentTimingScreen: React.FC<Props> = ({ onNavigate }) => {
+  const [interval, setInterval] = useState<string | null>(null)
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="Schedule Reassessment"
+        onBack={() => onNavigate('therapy_rec')}
+      />
+      <div className="p-6 space-y-6 overflow-y-auto pb-20">
+        <div className="text-center mb-4">
+          <Clock size={48} className="text-teal-600 mx-auto mb-3" />
+          <h2 className="text-xl font-bold text-slate-900">
+            Set Next Check-in
+          </h2>
+          <p className="text-slate-500">
+            When should the next clinical review occur?
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          {[
+            {
+              label: '30 Minutes',
+              desc: 'For unstable / high risk',
+            },
+            {
+              label: '1 Hour',
+              desc: 'Standard post-change check',
+            },
+            {
+              label: '2 Hours',
+              desc: 'For stable patients',
+            },
+            {
+              label: '4 Hours',
+              desc: 'Routine monitoring',
+            },
+          ].map((opt) => (
+            <Card
+              key={opt.label}
+              onClick={() => setInterval(opt.label)}
+              active={interval === opt.label}
+              className="p-4 cursor-pointer flex justify-between items-center"
+            >
+              <div>
+                <h3 className="font-bold text-slate-900">{opt.label}</h3>
+                <p className="text-xs text-slate-500">{opt.desc}</p>
+              </div>
+              {interval === opt.label && (
+                <Check size={20} className="text-teal-600" />
+              )}
+            </Card>
+          ))}
+        </div>
+
+        <div className="pt-4">
+          <Button
+            fullWidth
+            disabled={!interval}
+            onClick={() => onNavigate('doctor_home')}
+          >
+            Confirm Schedule
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const ReassessmentDueAlertScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-slate-900 text-white">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+        <div className="h-24 w-24 rounded-full bg-teal-500/20 flex items-center justify-center mb-6 animate-pulse">
+          <Bell size={48} className="text-teal-400" />
+        </div>
+        <h1 className="text-3xl font-bold mb-2">Reassessment Due</h1>
+        <p className="text-slate-400 mb-8">
+          Robert Chen (B-102) is due for 30-min post-oxygen check.
+        </p>
+
+        <Button
+          fullWidth
+          onClick={() => onNavigate('reassessment_checklist')}
+          className="bg-teal-500 hover:bg-teal-600 text-white border-none"
+        >
+          Start Reassessment
+        </Button>
+        <button
+          onClick={() => onNavigate('doctor_home')}
+          className="mt-4 text-slate-400 text-sm hover:text-white"
+        >
+          Snooze (10 mins)
+        </button>
+      </div>
+    </div>
+  )
+}
+export const ReassessmentChecklistScreen: React.FC<Props> = ({
+  onNavigate,
+}) => {
+  const [checked, setChecked] = useState<string[]>([])
+  const toggle = (id: string) => {
+    if (checked.includes(id)) setChecked(checked.filter((c) => c !== id))
+    else setChecked([...checked, id])
+  }
+  const items = [
+    'Check SpO₂ (Target 88-92%)',
+    'Assess Respiratory Rate',
+    'Check Sensorium / Consciousness',
+    'Verify Device Fit & Flow',
+    'Repeat ABG (if indicated)',
+  ]
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="Reassessment Checklist"
+        onBack={() => onNavigate('doctor_home')}
+      />
+      <div className="p-6 space-y-4 overflow-y-auto pb-20">
+        {items.map((item, i) => (
+          <div
+            key={i}
+            onClick={() => toggle(item)}
+            className="flex items-center gap-4 p-4 rounded-xl border border-slate-100 cursor-pointer hover:bg-slate-50"
+          >
+            <div
+              className={`h-6 w-6 rounded border flex items-center justify-center transition-colors ${checked.includes(item) ? 'bg-teal-600 border-teal-600 text-white' : 'border-slate-300'}`}
+            >
+              {checked.includes(item) && <Check size={14} />}
+            </div>
+            <span
+              className={`font-medium ${checked.includes(item) ? 'text-slate-900' : 'text-slate-600'}`}
+            >
+              {item}
+            </span>
+          </div>
+        ))}
+
+        <div className="pt-4">
+          <Button
+            fullWidth
+            disabled={checked.length < 3}
+            onClick={() => onNavigate('reassessment_outcome')}
+          >
+            Next: Document Outcome
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const ReassessmentOutcomeScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="Clinical Outcome"
+        onBack={() => onNavigate('reassessment_checklist')}
+      />
+      <div className="p-6 space-y-4 overflow-y-auto pb-20">
+        <SectionTitle>Patient Status</SectionTitle>
+
+        <Card
+          onClick={() => onNavigate('doctor_home')}
+          className="p-4 cursor-pointer border-l-4 border-l-green-500 hover:bg-green-50"
+        >
+          <h3 className="font-bold text-slate-900">Improved</h3>
+          <p className="text-sm text-slate-500">
+            SpO₂ in target, symptoms relieved. Continue current therapy.
+          </p>
+        </Card>
+
+        <Card
+          onClick={() => onNavigate('doctor_home')}
+          className="p-4 cursor-pointer border-l-4 border-l-amber-500 hover:bg-amber-50"
+        >
+          <h3 className="font-bold text-slate-900">Stable / Unchanged</h3>
+          <p className="text-sm text-slate-500">
+            No significant change. Continue monitoring.
+          </p>
+        </Card>
+
+        <Card
+          onClick={() => onNavigate('escalation_criteria')}
+          className="p-4 cursor-pointer border-l-4 border-l-red-500 hover:bg-red-50"
+        >
+          <h3 className="font-bold text-slate-900">Worsened</h3>
+          <p className="text-sm text-slate-500">
+            Falling SpO₂, rising PaCO₂, or acidosis. Needs escalation.
+          </p>
+        </Card>
+      </div>
+    </div>
+  )
+}
+export const EscalationCriteriaScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-slate-50">
+      <Header
+        title="Escalation Criteria"
+        onBack={() => onNavigate('reassessment_outcome')}
+      />
+      <div className="p-6 space-y-6 overflow-y-auto pb-20">
+        <div className="bg-red-100 p-4 rounded-xl border border-red-200 flex gap-3 items-start">
+          <AlertTriangle className="text-red-600 shrink-0 mt-1" />
+          <div>
+            <h3 className="font-bold text-red-800">Criteria Met</h3>
+            <p className="text-sm text-red-700">
+              Patient meets criteria for escalation due to persistent acidosis
+              (pH &lt; 7.35) despite optimal oxygen therapy.
+            </p>
+          </div>
+        </div>
+
+        <SectionTitle>Triggers Present</SectionTitle>
+        <div className="space-y-2">
+          <Card className="p-3 flex justify-between items-center">
+            <span className="text-slate-700">pH &lt; 7.35</span>
+            <Badge status="critical" text="Yes" />
+          </Card>
+          <Card className="p-3 flex justify-between items-center">
+            <span className="text-slate-700">PaCO₂ &gt; 45 mmHg</span>
+            <Badge status="critical" text="Yes" />
+          </Card>
+          <Card className="p-3 flex justify-between items-center">
+            <span className="text-slate-700">RR &gt; 25 bpm</span>
+            <Badge status="warning" text="Yes" />
+          </Card>
+        </div>
+
+        <Button
+          fullWidth
+          variant="danger"
+          onClick={() => onNavigate('niv_eligibility')}
+        >
+          Assess NIV Eligibility
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const NIVEligibilityScreen: React.FC<Props> = ({ onNavigate }) => {
+  const [contraindications, setContraindications] = useState<string[]>([])
+  const toggle = (id: string) => {
+    if (contraindications.includes(id))
+      setContraindications(contraindications.filter((c) => c !== id))
+    else setContraindications([...contraindications, id])
+  }
+  const items = [
+    'Respiratory Arrest',
+    'Cardiovascular Instability',
+    'Impaired Consciousness (GCS < 8)',
+    'High Aspiration Risk',
+    'Facial Surgery / Trauma',
+  ]
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="NIV Eligibility"
+        onBack={() => onNavigate('escalation_criteria')}
+      />
+      <div className="p-6 space-y-4 overflow-y-auto pb-20">
+        <SectionTitle>Check Contraindications</SectionTitle>
+        <p className="text-sm text-slate-500 mb-2">
+          Select any that apply. If none, leave blank.
+        </p>
+
+        {items.map((item, i) => (
+          <div
+            key={i}
+            onClick={() => toggle(item)}
+            className={`flex items-center gap-4 p-4 rounded-xl border cursor-pointer transition-colors ${contraindications.includes(item) ? 'bg-red-50 border-red-200' : 'border-slate-100'}`}
+          >
+            <div
+              className={`h-6 w-6 rounded border flex items-center justify-center ${contraindications.includes(item) ? 'bg-red-500 border-red-500 text-white' : 'border-slate-300'}`}
+            >
+              {contraindications.includes(item) && <Check size={14} />}
+            </div>
+            <span
+              className={`font-medium ${contraindications.includes(item) ? 'text-red-900' : 'text-slate-700'}`}
+            >
+              {item}
+            </span>
+          </div>
+        ))}
+
+        <div className="pt-4">
+          {contraindications.length === 0 ? (
+            <Button fullWidth onClick={() => onNavigate('niv_rec')}>
+              Patient Eligible - Proceed to NIV
+            </Button>
+          ) : (
+            <Button
+              fullWidth
+              variant="danger"
+              onClick={() => onNavigate('icu_trigger')}
+            >
+              Contraindicated - Consider ICU
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+export const NIVRecommendationScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-slate-50">
+      <Header
+        title="NIV Recommendation"
+        onBack={() => onNavigate('niv_eligibility')}
+      />
+      <div className="p-6 space-y-6 overflow-y-auto pb-20">
+        <div className="bg-teal-600 text-white p-6 rounded-2xl shadow-lg">
+          <h2 className="text-2xl font-bold mb-1">Start BiPAP</h2>
+          <p className="text-teal-100 mb-6">Non-Invasive Ventilation</p>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-white/10 p-3 rounded-xl backdrop-blur-sm">
+              <span className="text-xs text-teal-100 uppercase">IPAP</span>
+              <div className="text-2xl font-bold">12-15</div>
+              <span className="text-xs text-teal-100">cmH₂O</span>
+            </div>
+            <div className="bg-white/10 p-3 rounded-xl backdrop-blur-sm">
+              <span className="text-xs text-teal-100 uppercase">EPAP</span>
+              <div className="text-2xl font-bold">4-5</div>
+              <span className="text-xs text-teal-100">cmH₂O</span>
+            </div>
+          </div>
+        </div>
+
+        <Card className="p-4">
+          <h3 className="font-bold text-slate-900 mb-2">Monitoring Plan</h3>
+          <ul className="space-y-2 text-sm text-slate-600">
+            <li>• Continuous SpO₂ monitoring</li>
+            <li>• Repeat ABG in 1 hour</li>
+            <li>• Check mask fit and leak</li>
+          </ul>
+        </Card>
+
+        <Button fullWidth onClick={() => onNavigate('escalation_summary')}>
+          Confirm NIV Order
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const ICUReviewTriggerScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-red-50">
+      <Header
+        title="ICU Review Required"
+        onBack={() => onNavigate('niv_eligibility')}
+      />
+      <div className="p-6 flex-1 flex flex-col justify-center items-center text-center">
+        <div className="bg-red-100 p-6 rounded-full mb-6">
+          <AlertTriangle size={64} className="text-red-600" />
+        </div>
+
+        <h2 className="text-2xl font-bold text-red-900 mb-2">
+          Immediate ICU Consult
+        </h2>
+        <p className="text-red-800 mb-8 max-w-xs">
+          Patient has contraindications for ward-based NIV or is deteriorating
+          rapidly. Intubation may be required.
+        </p>
+
+        <Card className="w-full text-left p-4 mb-8 bg-white border-red-100">
+          <h3 className="font-bold text-slate-900 mb-2">Action Items</h3>
+          <ul className="space-y-2 text-sm text-slate-600">
+            <li>1. Call ICU Registrar / Consultant</li>
+            <li>2. Prepare for potential intubation</li>
+            <li>3. Maintain current oxygen support</li>
+          </ul>
+        </Card>
+
+        <Button
+          fullWidth
+          variant="danger"
+          onClick={() => onNavigate('escalation_summary')}
+        >
+          Log ICU Referral
+        </Button>
+      </div>
+    </div>
+  )
+}
+export const EscalationSummaryScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="Escalation Summary"
+        onBack={() => onNavigate('doctor_home')}
+      />
+      <div className="p-6 space-y-6 overflow-y-auto pb-20">
+        <div className="text-center py-8">
+          <div className="inline-flex items-center justify-center h-20 w-20 rounded-full bg-green-100 text-green-600 mb-4">
+            <Check size={40} />
+          </div>
+          <h2 className="text-2xl font-bold text-slate-900">Order Placed</h2>
+          <p className="text-slate-500 mt-2">
+            Escalation protocol has been activated and documented.
+          </p>
+        </div>
+
+        <Card className="p-4 bg-slate-50">
+          <div className="flex justify-between mb-2">
+            <span className="text-slate-500">Action</span>
+            <span className="font-bold text-slate-900">Start NIV</span>
+          </div>
+          <div className="flex justify-between mb-2">
+            <span className="text-slate-500">Time</span>
+            <span className="font-bold text-slate-900">10:42 AM</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-slate-500">Doctor</span>
+            <span className="font-bold text-slate-900">Dr. Sarah Wilson</span>
+          </div>
+        </Card>
+
+        <Button fullWidth onClick={() => onNavigate('doctor_home')}>
+          Return to Dashboard
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+```
+```screens/StaffEntry.tsx
+import React, { useState } from 'react'
+import {
+  Button,
+  Input,
+  Header,
+  SectionTitle,
+  Card,
+  Badge,
+} from '../components/Shared'
+import { ScreenName } from '../types'
+import {
+  Check,
+  ChevronRight,
+  Wind,
+  Activity,
+  AlertTriangle,
+  Clock,
+} from 'lucide-react'
+interface Props {
+  onNavigate: (screen: ScreenName) => void
+}
+// --- PHASE 5: CLINICAL DATA ENTRY ---
+export const AddPatientScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header title="Add New Patient" onBack={() => onNavigate('staff_home')} />
+      <div className="p-6 space-y-4 overflow-y-auto pb-20">
+        <Input label="Full Name" placeholder="e.g. John Doe" />
+        <Input label="Date of Birth" type="date" />
+        <div className="grid grid-cols-2 gap-4">
+          <Input label="Ward" placeholder="e.g. Resp-A" />
+          <Input label="Bed Number" placeholder="e.g. 104" />
+        </div>
+        <div className="pt-4">
+          <Button fullWidth onClick={() => onNavigate('baseline_copd')}>
+            Next: Clinical Details
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const BaselineCOPDScreen: React.FC<Props> = ({ onNavigate }) => {
+  const [hasCOPD, setHasCOPD] = useState<boolean | null>(null)
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="Baseline Details"
+        onBack={() => onNavigate('add_patient')}
+      />
+      <div className="p-6 space-y-6 overflow-y-auto pb-20">
+        <SectionTitle>COPD History</SectionTitle>
+        <p className="text-slate-600 mb-4">
+          Does the patient have a known history of COPD?
+        </p>
+
+        <div className="grid grid-cols-2 gap-4">
+          <button
+            onClick={() => setHasCOPD(true)}
+            className={`p-4 rounded-xl border-2 flex flex-col items-center gap-2 transition-all ${hasCOPD === true ? 'border-teal-600 bg-teal-50 text-teal-700' : 'border-slate-200 text-slate-600'}`}
+          >
+            <Check
+              size={24}
+              className={hasCOPD === true ? 'opacity-100' : 'opacity-0'}
+            />
+            <span className="font-bold">Yes, Known</span>
+          </button>
+          <button
+            onClick={() => setHasCOPD(false)}
+            className={`p-4 rounded-xl border-2 flex flex-col items-center gap-2 transition-all ${hasCOPD === false ? 'border-teal-600 bg-teal-50 text-teal-700' : 'border-slate-200 text-slate-600'}`}
+          >
+            <Check
+              size={24}
+              className={hasCOPD === false ? 'opacity-100' : 'opacity-0'}
+            />
+            <span className="font-bold">No / Unknown</span>
+          </button>
+        </div>
+
+        {hasCOPD && (
+          <div className="animate-in fade-in slide-in-from-top-4 duration-300">
+            <Input label="Date of Diagnosis (Approx)" type="date" />
+          </div>
+        )}
+
+        <div className="pt-8">
+          <Button
+            fullWidth
+            disabled={hasCOPD === null}
+            onClick={() => onNavigate('gold_stage')}
+          >
+            Next: GOLD Classification
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const GOLDStageScreen: React.FC<Props> = ({ onNavigate }) => {
+  const [stage, setStage] = useState<number | null>(null)
+  const stages = [
+    {
+      id: 1,
+      label: 'GOLD 1',
+      desc: 'Mild (FEV₁ ≥ 80%)',
+    },
+    {
+      id: 2,
+      label: 'GOLD 2',
+      desc: 'Moderate (50% ≤ FEV₁ < 80%)',
+    },
+    {
+      id: 3,
+      label: 'GOLD 3',
+      desc: 'Severe (30% ≤ FEV₁ < 50%)',
+    },
+    {
+      id: 4,
+      label: 'GOLD 4',
+      desc: 'Very Severe (FEV₁ < 30%)',
+    },
+  ]
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="GOLD Classification"
+        onBack={() => onNavigate('baseline_copd')}
+      />
+      <div className="p-6 space-y-4 overflow-y-auto pb-20">
+        <SectionTitle>Select Severity Stage</SectionTitle>
+
+        {stages.map((s) => (
+          <Card
+            key={s.id}
+            onClick={() => setStage(s.id)}
+            active={stage === s.id}
+            className="p-4 flex items-center justify-between cursor-pointer"
+          >
+            <div>
+              <h3 className="font-bold text-slate-900">{s.label}</h3>
+              <p className="text-sm text-slate-500">{s.desc}</p>
+            </div>
+            {stage === s.id && <Check size={20} className="text-teal-600" />}
+          </Card>
+        ))}
+
+        <div className="pt-4">
+          <Button
+            fullWidth
+            disabled={stage === null}
+            onClick={() => onNavigate('spirometry')}
+          >
+            Next: Spirometry Data
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const SpirometryEntryScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header title="Spirometry Data" onBack={() => onNavigate('gold_stage')} />
+      <div className="p-6 space-y-6 overflow-y-auto pb-20">
+        <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 flex gap-3">
+          <Wind className="text-blue-600 shrink-0" size={20} />
+          <p className="text-sm text-blue-800">
+            Enter most recent spirometry values from patient records if
+            available.
+          </p>
+        </div>
+
+        <Input
+          label="FEV₁ (% predicted)"
+          type="number"
+          placeholder="e.g. 45"
+          helperText="Forced Expiratory Volume in 1 second"
+        />
+
+        <Input
+          label="FEV₁/FVC Ratio"
+          type="number"
+          step="0.01"
+          placeholder="e.g. 0.65"
+          helperText="Ratio < 0.70 confirms airflow limitation"
+        />
+
+        <div className="pt-4">
+          <Button fullWidth onClick={() => onNavigate('baseline_gas')}>
+            Next: Gas Exchange History
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const BaselineGasExchangeScreen: React.FC<Props> = ({ onNavigate }) => {
+  const [hypercapnia, setHypercapnia] = useState<string | null>(null)
+  const [homeOxygen, setHomeOxygen] = useState<boolean | null>(null)
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="Gas Exchange History"
+        onBack={() => onNavigate('spirometry')}
+      />
+      <div className="p-6 space-y-8 overflow-y-auto pb-20">
+        <div>
+          <SectionTitle>History of Chronic Hypercapnia?</SectionTitle>
+          <div className="grid grid-cols-3 gap-3 mt-3">
+            {['Yes', 'No', 'Unknown'].map((opt) => (
+              <button
+                key={opt}
+                onClick={() => setHypercapnia(opt)}
+                className={`py-3 rounded-xl border text-sm font-semibold transition-all ${hypercapnia === opt ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-600 border-slate-200'}`}
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <SectionTitle>Baseline Home Oxygen Use?</SectionTitle>
+          <div className="grid grid-cols-2 gap-4 mt-3">
+            <button
+              onClick={() => setHomeOxygen(true)}
+              className={`p-4 rounded-xl border-2 flex items-center justify-center gap-2 ${homeOxygen === true ? 'border-teal-600 bg-teal-50 text-teal-700' : 'border-slate-200'}`}
+            >
+              <Check
+                size={20}
+                className={homeOxygen === true ? 'opacity-100' : 'opacity-0'}
+              />
+              <span className="font-bold">Yes</span>
+            </button>
+            <button
+              onClick={() => setHomeOxygen(false)}
+              className={`p-4 rounded-xl border-2 flex items-center justify-center gap-2 ${homeOxygen === false ? 'border-teal-600 bg-teal-50 text-teal-700' : 'border-slate-200'}`}
+            >
+              <Check
+                size={20}
+                className={homeOxygen === false ? 'opacity-100' : 'opacity-0'}
+              />
+              <span className="font-bold">No</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="pt-4">
+          <Button
+            fullWidth
+            disabled={!hypercapnia || homeOxygen === null}
+            onClick={() => onNavigate('symptoms')}
+          >
+            Next: Current Symptoms
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const SymptomsEntryScreen: React.FC<Props> = ({ onNavigate }) => {
+  const [dyspnea, setDyspnea] = useState<number>(0)
+  const [symptoms, setSymptoms] = useState<string[]>([])
+  const toggleSymptom = (sym: string) => {
+    if (symptoms.includes(sym)) {
+      setSymptoms(symptoms.filter((s) => s !== sym))
+    } else {
+      setSymptoms([...symptoms, sym])
+    }
+  }
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header
+        title="Current Symptoms"
+        onBack={() => onNavigate('baseline_gas')}
+      />
+      <div className="p-6 space-y-8 overflow-y-auto pb-20">
+        <div>
+          <SectionTitle>mMRC Dyspnea Scale (0-4)</SectionTitle>
+          <div className="flex justify-between items-center mt-4 px-2">
+            {[0, 1, 2, 3, 4].map((level) => (
+              <button
+                key={level}
+                onClick={() => setDyspnea(level)}
+                className={`h-12 w-12 rounded-full flex items-center justify-center text-lg font-bold transition-all ${dyspnea === level ? 'bg-teal-600 text-white scale-110 shadow-lg' : 'bg-slate-100 text-slate-400'}`}
+              >
+                {level}
+              </button>
+            ))}
+          </div>
+          <p className="text-center text-sm text-slate-500 mt-3">
+            {dyspnea === 0 && 'Breathless only with strenuous exercise'}
+            {dyspnea === 1 && 'Short of breath when hurrying on level ground'}
+            {dyspnea === 2 && 'Walks slower than peers due to breathlessness'}
+            {dyspnea === 3 && 'Stops for breath after 100m'}
+            {dyspnea === 4 && 'Too breathless to leave house'}
+          </p>
+        </div>
+
+        <div>
+          <SectionTitle>Presenting Symptoms</SectionTitle>
+          <div className="space-y-3 mt-3">
+            {['Increased Cough', 'Increased Sputum', 'Wheezing', 'Fever'].map(
+              (sym) => (
+                <Card
+                  key={sym}
+                  onClick={() => toggleSymptom(sym)}
+                  className={`p-4 flex items-center justify-between cursor-pointer border transition-colors ${symptoms.includes(sym) ? 'border-teal-500 bg-teal-50' : 'border-slate-100'}`}
+                >
+                  <span
+                    className={`font-medium ${symptoms.includes(sym) ? 'text-teal-900' : 'text-slate-700'}`}
+                  >
+                    {sym}
+                  </span>
+                  {symptoms.includes(sym) && (
+                    <Check size={20} className="text-teal-600" />
+                  )}
+                </Card>
+              ),
+            )}
+          </div>
+        </div>
+
+        <div className="pt-4">
+          <Button fullWidth onClick={() => onNavigate('vitals')}>
+            Next: Vitals
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const VitalsEntryScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header title="Enter Vitals" onBack={() => onNavigate('symptoms')} />
+      <div className="p-6 space-y-5 overflow-y-auto pb-20">
+        <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 mb-2">
+          <p className="text-sm font-medium text-slate-900">
+            Robert Chen (B-102)
+          </p>
+          <p className="text-xs text-slate-500">Last recorded: 2 hours ago</p>
+        </div>
+
+        <Input label="SpO₂ (%)" type="number" placeholder="e.g. 88" />
+        <Input
+          label="Respiratory Rate (bpm)"
+          type="number"
+          placeholder="e.g. 22"
+        />
+        <Input label="Heart Rate (bpm)" type="number" placeholder="e.g. 85" />
+        <Input label="Temperature (°C)" type="number" placeholder="e.g. 37.2" />
+        <Input label="Blood Pressure (mmHg)" placeholder="e.g. 120/80" />
+
+        <div className="pt-4">
+          <Button fullWidth onClick={() => onNavigate('initial_abg')}>
+            Next: ABG Entry
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const ABGEntryScreen: React.FC<Props> = ({ onNavigate }) => {
+  return (
+    <div className="flex flex-col h-full bg-white">
+      <Header title="Arterial Blood Gas" onBack={() => onNavigate('vitals')} />
+      <div className="p-6 space-y-5 overflow-y-auto pb-20">
+        <SectionTitle>Measured Values</SectionTitle>
+        <Input label="pH" type="number" step="0.01" placeholder="7.35 - 7.45" />
+        <Input label="PaO₂ (mmHg)" type="number" placeholder="e.g. 65" />
+        <Input label="PaCO₂ (mmHg)" type="number" placeholder="e.g. 45" />
+        <Input label="HCO₃ (mmol/L)" type="number" placeholder="e.g. 24" />
+
+        <SectionTitle>Oxygen Delivery</SectionTitle>
+        <Input label="Current FiO₂ (%)" type="number" placeholder="e.g. 28" />
+
+        <div className="pt-4">
+          <Button fullWidth onClick={() => onNavigate('staff_home')}>
+            Submit & Finish
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+export const ABGHistoryScreen: React.FC<Props> = ({ onNavigate }) => {
+  const history = [
+    {
+      time: '10:00',
+      ph: 7.34,
+      pao2: 62,
+      paco2: 52,
+    },
+    {
+      time: '08:00',
+      ph: 7.32,
+      pao2: 60,
+      paco2: 55,
+    },
+    {
+      time: 'Yesterday',
+      ph: 7.35,
+      pao2: 68,
+      paco2: 48,
+    },
+  ]
+  return (
+    <div className="flex flex-col h-full bg-slate-50">
+      <Header title="ABG History" onBack={() => onNavigate('staff_home')} />
+      <div className="p-4 space-y-3 overflow-y-auto pb-20">
+        {history.map((entry, i) => (
+          <Card key={i} className="p-4">
+            <div className="flex justify-between items-center mb-3 border-b border-slate-100 pb-2">
+              <div className="flex items-center gap-2 text-slate-500">
+                <Clock size={16} />
+                <span className="text-sm font-medium">{entry.time}</span>
+              </div>
+              <Badge
+                status={entry.ph < 7.35 ? 'warning' : 'stable'}
+                text={entry.ph < 7.35 ? 'Acidosis' : 'Normal pH'}
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div>
+                <div className="text-xs text-slate-400">pH</div>
+                <div className="font-bold text-slate-900">{entry.ph}</div>
+              </div>
+              <div>
+                <div className="text-xs text-slate-400">PaO₂</div>
+                <div className="font-bold text-blue-600">{entry.pao2}</div>
+              </div>
+              <div>
+                <div className="text-xs text-slate-400">PaCO₂</div>
+                <div className="font-bold text-amber-600">{entry.paco2}</div>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+```
+```tailwind.config.js
+export default {}
+```
+```types.ts
+export type UserRole = 'doctor' | 'staff' | null
+
+export type PatientStatus = 'stable' | 'warning' | 'critical'
+
+export interface Patient {
+  id: string
+  name: string
+  age: number
+  gender: 'M' | 'F'
+  bed: string
+  ward: string
+  status: PatientStatus
+  spo2: number
+  targetSpo2: string
+  diagnosis: string
+  admissionDate: string
+  lastUpdated: string
+}
+
+export interface Alert {
+  id: string
+  type: 'oxygen' | 'abg' | 'ai_risk'
+  severity: 'low' | 'medium' | 'high'
+  message: string
+  timestamp: string
+  patientName: string
+  isRead: boolean
+}
+
+// All possible screen names
+export type ScreenName =
+  // Phase 1: Entry
+  | 'splash'
+  | 'welcome'
+  | 'learn_more'
+  | 'role_selection'
+  // Phase 2: Auth
+  | 'doctor_login'
+  | 'doctor_forgot_password'
+  | 'doctor_otp'
+  | 'doctor_terms'
+  | 'staff_login'
+  | 'staff_forgot_password'
+  | 'staff_otp'
+  | 'staff_disclaimer'
+  // Phase 3: Home
+  | 'doctor_home'
+  | 'staff_home'
+  // Phase 4: Patients
+  | 'patient_list'
+  | 'pending_patients'
+  | 'critical_patients'
+  | 'stable_patients'
+  | 'patient_overview'
+  | 'patient_oxygen'
+  | 'patient_abg'
+  // Phase 5: Data Entry (Staff)
+  | 'add_patient'
+  | 'baseline_copd'
+  | 'gold_stage'
+  | 'spirometry'
+  | 'baseline_gas'
+  | 'symptoms'
+  | 'vitals'
+  | 'initial_abg'
+  | 'abg_history'
+  // Phase 6: Doctor Review
+  | 'patient_summary'
+  | 'ai_risk'
+  | 'ai_trend'
+  // Phase 7: Decision Support
+  | 'hypoxemia_cause'
+  | 'oxygen_req'
+  | 'controlled_logic'
+  | 'device_rec'
+  | 'doctor_override'
+  // Phase 8: Core Therapy
+  | 'therapy_rec'
+  | 'oxygen_weaning'
+  | 'trend_decision'
+  // Phase 9: Reassessment
+  | 'reassessment_timing'
+  | 'reassessment_alert'
+  | 'reassessment_checklist'
+  | 'reassessment_outcome'
+  | 'escalation_criteria'
+  | 'niv_eligibility'
+  | 'niv_rec'
+  | 'icu_trigger'
+  | 'escalation_summary'
+  // Phase 10: Alerts
+  | 'alerts_center'
+  // Phase 11: Settings
+  | 'doctor_settings'
+  | 'staff_settings'
+  | 'profile'
+  | 'guidelines'
+  | 'notifications'
+  | 'thresholds'
+  | 'audit_log'
+  | 'help'
+
+```
